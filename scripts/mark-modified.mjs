@@ -34,7 +34,7 @@ function fixtureBlocks(source) {
 const oldBlocks = fixtureBlocks(oldHtml);
 const newBlocks = fixtureBlocks(html);
 if (!newBlocks.length) throw Error('No competition fixtures found');
-const key = g => [g.round, g.group || '', g.home, g.away].join('|');
+const key = g => [g.round, g.group || '', g.home, g.away, g.recovery ? 'recovery' : 'regular'].join('|');
 // Tournaments may be added, removed or reordered between releases. Align blocks by
 // existing fixture identity, never their array position or total count.
 const oldSets = oldBlocks.map(block => new Set(block.games.map(key)));
@@ -58,7 +58,10 @@ for (let i = 0; i < newBlocks.length; i++) {
   let touched = false;
   for (const game of after.games) {
     const previous = before.get(key(game));
+    if (game.recovery) { if (game.modifiedAt) { delete game.modifiedAt; touched = true; } continue; }
     if (!previous) continue; // New fixtures are not MODIFICATO
+    const scheduled = g => /^\d{1,2}:\d{2}$/.test(String(g.time||'')) && !/^(dal\b|da definire|non programm|tbd)/i.test(String(g.date||'')) && /\d{1,2}\/\d{1,2}/.test(String(g.date||''));
+    if (!scheduled(previous) || !scheduled(game)) { if (game.modifiedAt) { delete game.modifiedAt; touched = true; } continue; }
     if (game.date !== previous.date || game.time !== previous.time) {
       // Do not reset a timestamp if the already-published modification is unchanged.
       if (!game.modifiedAt || game.modifiedAt === previous.modifiedAt) {
