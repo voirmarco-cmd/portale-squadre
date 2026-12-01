@@ -983,7 +983,7 @@ function renderStatistics(c){
  const streakRow=unit=>x=>entry(team(x.team),esc(range(x.run)),x.value,unit(x.value),form(x.run));
  const wins=n=>n===1?"vittoria":"vittorie",games=n=>n===1?"partita":"partite",goals=n=>n===1?"rete":"reti";
  const matchRow=unit=>x=>entry(match(x.match),esc(date(x.match)+" · "+x.value+" "+unit(x.value)),score(x.match),"");
- const playerRow=(x,meta,num,unit)=>entry(esc(x.player),team(x.team)+(meta?" · "+meta:""),num,unit);
+ const playerRow=(x,meta,num,unit)=>entry(esc(x.player)+" ("+team(x.team)+")",meta,num,unit);
  const summary=(label,n)=>'<div class="stats-summary-cell"><div class="stats-summary-label">'+esc(label)+'</div><div class="stats-summary-value">'+esc(n)+'</div></div>';
  $("statsCompetition").textContent=c.sport+" · "+c.name;
  $("statsContent").innerHTML=
@@ -997,10 +997,10 @@ function renderStatistics(c){
   record("Miglior vittoria",st.largestWin,matchRow(n=>n===1?"rete di scarto":"reti di scarto"))+
   '<h4 class="stats-section-title">Stats individuali</h4>'+
   (st.incomplete?'<p class="stats-note">Primati individuali provvisori: alcuni tabellini non sono completi. Si considerano solo le reti attribuite.</p>':"")+
-  record("Più reti segnate in una partita",st.performance,x=>playerRow(x,esc(x.match.f.home)+" – "+esc(x.match.f.away)+" ("+score(x.match)+") · "+esc(date(x.match)),x.value,goals(x.value)))+
+  record("Più reti segnate in una partita",st.performance,x=>playerRow(x,match(x.match)+" "+score(x.match)+" · "+esc(date(x.match)),x.value,goals(x.value)))+
   record("Più giornate consecutive in gol",st.scoringStreak,x=>playerRow(x,esc(range(x.run)),x.value,games(x.value)+" in gol"))+
   record("Trascinatore",st.ratios,x=>playerRow(x,esc(x.goals+" reti su "+x.total),fmt(x.value*100)+"%","delle reti"))+
-  record("Gemelli del gol",st.pairs,x=>entry(esc(x.player)+" &amp; "+esc(x.partner),team(x.team)+" · "+esc(x.first+" + "+x.second+" gol"),x.value,"reti insieme"))+
+  record("Gemelli del gol",st.pairs,x=>entry(esc(x.player)+" &amp; "+esc(x.partner)+" ("+team(x.team)+")",esc(x.first+" + "+x.second+" gol"),x.value,"reti insieme"))+
   '<h4 class="stats-section-title">Il campionato in numeri</h4><div class="stats-summary">'+
   summary("Partite disputate",st.played)+summary("Reti segnate in totale",st.goals)+summary("Media reti per gara",st.played?fmt(st.goals/st.played):"—")+summary("Pareggi %",st.played?fmt(st.draws/st.played*100)+"%":"—")+
   '</div><p class="stats-note">Solo gare disputate sul campo. Rinvii, jolly, riposi e risultati a tavolino esclusi. Le serie seguono le partite effettivamente disputate, recuperi inclusi, in ordine cronologico.</p>';
