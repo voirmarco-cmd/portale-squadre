@@ -391,6 +391,7 @@ PORTAL.meta.publishedAt=CHAMPIONSHIP_SNAPSHOT.meta.publishedAt;
 PORTAL.meta.publishedTime=CHAMPIONSHIP_SNAPSHOT.meta.publishedTime;
 const $=id=>document.getElementById(id);
 function analyticsEvent(name,data={}){
+ if(portalRestoring)return;
   const safe={};
   for(const [key,value] of Object.entries(data)){
     if(value!==undefined&&value!==null&&value!=="")safe[key]=String(value).slice(0,120);
@@ -437,11 +438,6 @@ document.addEventListener("click",e=>{
  teamLinkNavigationTimer=setTimeout(()=>{
   teamLinkNavigationTimer=null;
   link.classList.remove("is-pressed");
-  const page=$("generalPage");
-  page.classList.remove("open");
-  page.setAttribute("aria-hidden","true");
-  closePortalModals();
-  document.body.style.overflow="";
   selectTeam(target,competitionId);
  },150);
 });
@@ -501,7 +497,7 @@ function teamUrl(t){const u=new URL(location.href);u.searchParams.set("squadra",
 function rememberTeam(t){try{localStorage.setItem("portal-team",t)}catch(e){}}
 function favoriteTeam(){try{return resolveTeam(localStorage.getItem("portal-favorite-team"))}catch(e){return null}}
 function updateFavoriteButton(t){const b=$("favorite"),active=favoriteTeam()===t;b.textContent=active?"★ Preferita":"☆ Preferita";b.classList.toggle("active",active);b.setAttribute("aria-label",active?"Rimuovi squadra preferita":"Imposta come squadra preferita");b.title=active?"Rimuovi squadra preferita":"Imposta come squadra preferita"}
-function updateTeamUrl(t){const u=new URL(location.href);u.searchParams.set("squadra",t);history.replaceState(null,"",u.pathname+u.search+u.hash)}
+function updateTeamUrl(t){/* La URL è sincronizzata con la cronologia dal router interno. */}
 
 function pos(){const r=$("search").getBoundingClientRect();$("results").style.left=Math.max(8,r.left)+"px";$("results").style.top=(r.bottom+7)+"px";$("results").style.width=Math.min(r.width,innerWidth-16)+"px";$("results").style.maxHeight=Math.max(150,Math.min(430,innerHeight-r.bottom-18))+"px"}
 function show(q=""){const n=norm(q);let remembered=null;try{remembered=resolveTeam(localStorage.getItem("portal-team"))}catch(e){}let h=n?teams.filter(t=>norm(t).includes(n)):teams.slice();if(!n&&remembered)h=[remembered,...h.filter(t=>t!==remembered)];$("results").innerHTML=h.map(t=>{const cs=teamCompetitions(t),last=!n&&remembered===t;return '<button data-t="'+esc(t)+'"><strong>'+esc(t)+'</strong><small>'+(last?'Ultima squadra · ':'')+(championshipCategory(t)?'C5 '+championshipCategory(t)+(cs.length?' · ':''):'')+(cs.length?cs.length+' '+(cs.length===1?'competizione':'competizioni'):'Iscritta al campionato')+'</small></button>'}).join("");if(h.length){pos();$("results").style.display="block"}else $("results").style.display="none";[...$("results").querySelectorAll("button")].forEach(b=>b.onclick=()=>selectTeam(b.dataset.t))}
@@ -614,9 +610,99 @@ function refreshJolly(){
 setInterval(refreshJolly,15000);
 
 let selectedTeam=null,selectedCompetitionId=null;
-function goHome(){analyticsView("home",{source:"navigation"});closePortalModals();if($("generalPage"))$("generalPage").classList.remove("open");selectedTeam=null;selectedCompetitionId=null;currentJollyContext=null;$("search").value="";$("results").style.display="none";$("empty").style.display="none";$("dash").style.display="none";$("competitionContent").style.display="none";if($("publicCompetitions"))$("publicCompetitions").style.display="block";history.replaceState(null,"",location.pathname);renderPublicCompetitions();scrollTo({top:0,behavior:"smooth"});}
+var portalRestoring=false;
+let portalNavReady=false,portalSelectingTeam=false,portalScrollTimer=null,portalTeamScrollTimer=null,portalDismissPending=false;
+const PORTAL_NAV_VERSION=1;
+function portalRoute(){
+ const modal=document.querySelector(".portal-modal.open"),general=$("generalPage").classList.contains("open");
+ let overlay=modal?.id||null;
+ if(general)overlay=$("bracketPageContent").style.display==="block"?"bracket":"rankings";
+ return {team:selectedTeam,competition:selectedCompetitionId,overlay,weekly:overlay==="resultsModal"&&$("resultsModalTitle").textContent==="Risultati settimanali"};
+}
+function portalUi(){
+ const root=$("generalPage"),modal=document.querySelector(".portal-modal.open .portal-modal-card");
+ return {scroll:window.scrollY||0,overlayScroll:root.classList.contains("open")?root.scrollTop:(modal?.scrollTop||0),
+ sport:selectedSportFilter,opened:[...document.querySelectorAll(".compact-competition.is-open")].map(el=>el.dataset.id),
+ archived:$("archivedCompetitions").open,teamArchive:$("teamArchive").open,
+ expanded:["fixtures","weekResults"].filter(id=>$(id+"More")&&!$(id+"More").hidden),
+ teamTab:$("teamBracketTab").classList.contains("active")?"bracket":"group",
+ rankingTab:$("overallTab").classList.contains("active")?"overall":"groups",
+ band:document.querySelector("#bracketPageContent [data-band].active")?.dataset.band||null,
+ scores:[...document.querySelectorAll("#weekResults [data-show-match-scorers]")].map((b,i)=>b.getAttribute("aria-expanded")==="true"?i:-1).filter(i=>i>=0),
+ teamScores:[...document.querySelectorAll("#fixtures button.result-tag")].map((b,i)=>b.getAttribute("aria-expanded")==="true"?i:-1).filter(i=>i>=0)};
+}
+function portalUrl(route){
+ const u=new URL(location.href);if(route.team)u.searchParams.set("squadra",route.team);else u.searchParams.delete("squadra");
+ return u.pathname+u.search+u.hash;
+}
+function portalState(depth){return {portalNav:PORTAL_NAV_VERSION,depth,route:portalRoute(),ui:portalUi()}}
+function portalSave(){
+ if(!portalNavReady||portalRestoring||portalDismissPending||teamLinkNavigationTimer!==null)return;
+ const prev=history.state;if(prev?.portalNav!==PORTAL_NAV_VERSION)return;
+ const state=portalState(prev.depth);
+ try{history.replaceState(state,"",portalUrl(state.route))}catch(e){console.warn("Cronologia portale:",e)}
+}
+function portalPush(){
+ if(!portalNavReady||portalRestoring||portalSelectingTeam)return;
+ clearTimeout(portalScrollTimer);
+ const prev=history.state,state=portalState((prev?.portalNav===PORTAL_NAV_VERSION?prev.depth:0)+1);
+ if(prev?.portalNav===PORTAL_NAV_VERSION&&JSON.stringify(prev.route)===JSON.stringify(state.route)){portalSave();return}
+ try{history.pushState(state,"",portalUrl(state.route))}catch(e){console.warn("Cronologia portale:",e)}
+}
+function portalCloseViews(){
+ closePortalModals();
+ $("generalPage").classList.remove("open");$("generalPage").setAttribute("aria-hidden","true");
+ document.body.style.overflow="";
+}
+function portalDismiss(){
+ if(portalDismissPending)return;
+ const state=history.state;
+ if(portalRoute().overlay&&state?.portalNav===PORTAL_NAV_VERSION&&state.depth>0){
+  portalSave();portalDismissPending=true;history.back();
+ }else{portalCloseViews();portalSave()}
+}
+function portalRestore(state){
+ if(!state||state.portalNav!==PORTAL_NAV_VERSION)return;
+ clearTimeout(portalScrollTimer);clearTimeout(portalTeamScrollTimer);clearTimeout(teamLinkNavigationTimer);
+ teamLinkNavigationTimer=null;document.querySelectorAll(".portal-team-link.is-pressed").forEach(el=>el.classList.remove("is-pressed"));
+ portalDismissPending=false;portalRestoring=true;
+ try{
+  const route=state.route,ui=state.ui||{};
+  portalCloseViews();
+  if(ui.sport&&ui.sport!==selectedSportFilter)applySportFilter(ui.sport);
+  const target=resolveTeam(route.team);
+  if(target)selectTeam(target,route.competition);else goHome();
+  if(route.competition&&PORTAL.competitions.some(c=>c.id===route.competition))selectedCompetitionId=route.competition;
+  $("archivedCompetitions").open=!!ui.archived;$("teamArchive").open=!!ui.teamArchive;
+  document.querySelectorAll(".compact-competition").forEach(card=>{
+   const open=(ui.opened||[]).includes(card.dataset.id),button=card.querySelector(".competition-disclosure"),panel=card.querySelector(".competition-collapsible");
+   card.classList.toggle("is-open",open);button.setAttribute("aria-expanded",String(open));panel.hidden=!open;
+  });
+  if(target&&ui.teamTab)showTeamStandings(ui.teamTab);
+  if(route.overlay==="resultsModal"){if(route.weekly)renderWeeklyResults();else renderResults();openPortalModal("resultsModal")}
+  else if(route.overlay==="scorersModal"){renderTop();openPortalModal("scorersModal")}
+  else if(route.overlay==="statsModal")openStatistics(target?"team":"home");
+  else if(route.overlay==="rankings"){openRankings(target?"team":"home");if(ui.rankingTab==="overall")showRankingsView("overall")}
+  else if(route.overlay==="bracket"){openBracketPage();if(ui.band)renderBracketPage(ui.band)}
+  for(const id of ui.expanded||[]){const more=$(id+"More"),button=$(id)?.querySelector(".calendar-expand");if(more?.hidden&&button)button.click()}
+  for(const i of ui.scores||[]){const b=document.querySelectorAll("#weekResults [data-show-match-scorers]")[i];if(b&&b.getAttribute("aria-expanded")!=="true")b.click()}
+  for(const i of ui.teamScores||[]){const b=document.querySelectorAll("#fixtures button.result-tag")[i];if(b&&b.getAttribute("aria-expanded")!=="true")b.click()}
+  // Ripristina lo scroll senza animazioni; la seconda applicazione copre il layout appena ridisegnato.
+  const restoreScroll=()=>{window.scrollTo({top:ui.scroll||0,behavior:"instant"});const box=$("generalPage").classList.contains("open")?$("generalPage"):document.querySelector(".portal-modal.open .portal-modal-card");if(box)box.scrollTop=ui.overlayScroll||0};
+  restoreScroll();requestAnimationFrame(()=>{if(history.state===state||history.state?.depth===state.depth)restoreScroll()});
+ }finally{portalRestoring=false}
+}
+document.addEventListener("click",()=>portalSave(),true);
+document.addEventListener("scroll",()=>{if(portalRestoring||!portalNavReady)return;clearTimeout(portalScrollTimer);portalScrollTimer=setTimeout(portalSave,250)},true);
+window.addEventListener("popstate",e=>{
+ if(e.state?.portalNav===PORTAL_NAV_VERSION)portalRestore(e.state);
+ else portalDismissPending=false;
+});
+
+function goHome(){analyticsView("home",{source:"navigation"});portalCloseViews();clearTimeout(portalTeamScrollTimer);selectedTeam=null;selectedCompetitionId=null;currentJollyContext=null;$("search").value="";$("results").style.display="none";$("empty").style.display="none";$("dash").style.display="none";$("competitionContent").style.display="none";if($("publicCompetitions"))$("publicCompetitions").style.display="block";renderPublicCompetitions();if(!portalRestoring)scrollTo({top:0,behavior:"smooth"});portalPush();}
 $("homeToggle").onclick=goHome;
 function selectTeam(t,preferredCompetitionId=null){
+ portalCloseViews();clearTimeout(portalTeamScrollTimer);portalSelectingTeam=true;
  analyticsEvent("Team Selected",{team:t,competitions:teamCompetitions(t).map(c=>sportKey(c)).join(",")});
  selectedTeam=t;rememberTeam(t);updateTeamUrl(t);$("search").value=t;$("results").style.display="none";$("empty").style.display="none";if($("publicCompetitions"))$("publicCompetitions").style.display="none";$("dash").style.display="block";
  const all=teamCompetitions(t),active=all.filter(c=>!c.archived),archive=all.filter(c=>c.archived),category=championshipCategory(t);
@@ -631,7 +717,8 @@ function selectTeam(t,preferredCompetitionId=null){
  renderTeamArchive();
  if(active.length||archive.length)selectCompetition((all.find(c=>c.id===preferredCompetitionId)||active[0]||archive[0]).id);
  else $("competitionContent").style.display="none";
- setTimeout(()=>$("teamName").scrollIntoView({behavior:"smooth",block:"start"}),50);
+ portalSelectingTeam=false;portalPush();
+ if(!portalRestoring)portalTeamScrollTimer=setTimeout(()=>$("teamName").scrollIntoView({behavior:"smooth",block:"start"}),50);
 }
 function renderTeamArchive(){
  const root=$("teamArchiveTabs"),items=teamCompetitions(selectedTeam||"").filter(c=>c.archived);
@@ -772,9 +859,10 @@ function selectCompetition(id){
   const roundCounts=fs.reduce((m,f)=>(m[f.round]=(m[f.round]||0)+1,m),{});$("fixtures").innerHTML=fs.map(f=>{if(f.bye)return '<div class="fixture fixture-rest" data-calendar-match><div class="when">'+f.round+'ª GIORNATA</div><div class="fixture-main"><div class="opp">RIPOSA</div><span class="fixture-sub">Nessuna partita prevista in questa giornata</span></div></div>';const home=sameTeam(f.home,t),opp=home?f.away:f.home,scheduled=f.time&&norm(f.time)!=="da definire"&&!norm(f.date).startsWith("dal "),doubleTurn=fs.filter(x=>x.round===f.round&&x.date===f.date&&String(x.result||"").toUpperCase()!=="RINV").length>1,oldWeek=fixtureWeekHasPassed(f.date,c.name),pastFixture=(()=>{const m=String(f.date||"").match(/(\d{1,2})\/(\d{1,2})/);if(!m)return false;const y=Number((String(c.name||"").match(/\b(20\d{2})\b/)||[])[1]||new Date().getFullYear());const d=new Date(y+(c.type==="Campionato"&&Number(m[2])<7?1:0),Number(m[2])-1,Number(m[1]));const now=new Date();return d<new Date(now.getFullYear(),now.getMonth(),now.getDate())})(),countdown=scheduled&&!f.result?fixtureCountdown(f.date,c.name):null,right=f.result?(()=>{if(String(f.result).toUpperCase()==="JOLLY"){const by=f.jollyBy||"";return '<div class="result-wrap"><span class="result-tag jolly-result">'+(sameTeam(by,t)?"JG":"JS")+'</span></div>';}const postponed=String(f.result).toUpperCase()==="RINV";if(postponed)return '<div class="result-wrap"><span class="result-tag postponed">RINV</span></div>';const parts=String(f.result).split("-").map(Number),gf=home?parts[0]:parts[1],ga=home?parts[1]:parts[0],cls=gf>ga?"win":gf<ga?"loss":"draw",shown=gf+"-"+ga;if(f.resultType==="tavolino")return '<div class="result-wrap"><span class="result-tag '+cls+'">'+esc(shown)+' TAV</span></div>';const side=home?"home":"away",frozen=f.matchScorers?f.matchScorers[side]:undefined,scorers=Array.isArray(frozen)?frozen:[],detail=gf===0?'<span>Nessun marcatore</span>':frozen===null?'<span>Marcatori in verifica.</span>':scorers.length?scorers.map(x=>'<span>'+esc(x.name)+(Number(x.goals)>1?' ×'+esc(x.goals):'')+'</span>').join("")+(f.decidedByDcr?'':Math.max(0,gf-scorers.reduce((n,x)=>n+Number(x.goals||0),0))>0?'<span>Gol non attribuito'+(gf-scorers.reduce((n,x)=>n+Number(x.goals||0),0)>1?' ×'+(gf-scorers.reduce((n,x)=>n+Number(x.goals||0),0)):'')+'</span>':''):'<span>Marcatori non pubblicati.</span>';return '<div class="result-wrap"><button type="button" class="result-tag '+cls+'" aria-expanded="false" aria-label="Mostra marcatori">'+esc(shown)+'</button><div class="score-popover"><strong>Marcatori</strong>'+detail+(f.matchScorersStatus?.[side]==="partial"?'<span>Elenco parziale; altri marcatori in verifica.</span>':'')+(f.decidedByDcr?'<span>Finale decisa ai rigori.</span>':'')+'</div></div>'})():f.possibleFinal?'<div class="tag">SE QUALIFICATA</div>':countdown?'<div class="countdown '+countdown.cls+'">'+countdown.text+'</div>':'<div class="tag">'+(scheduled?"in programma":"non programmata")+'</div>';return '<div class="fixture" data-calendar-match><div class="when">'+esc(f.date)+'<span class="ftime">'+esc(f.time)+'</span></div><div class="fixture-main"><div class="opp">vs '+teamLink(opp,c.id)+'</div><span class="fixture-sub">'+(f.possibleFinal?"EVENTUALE FINALE · ":"")+(f.field!=="—"?"Campo "+esc(f.field):"Orario/campo da definire")+'</span>'+(isRecentlyModified(f)&&!pastFixture?'<span class="modified-tag">modificato</span>':'')+(f.recovery?'<span class="recovery-tag">recupero</span>':'')+(doubleTurn&&!pastFixture?'<span class="double-tag">doppio turno</span>':'')+'</div>'+right+'</div>'}).join("");wireCalendarToggle($("fixtures"));$("fixtures").querySelectorAll("button.result-tag").forEach(btn=>btn.addEventListener("click",e=>{e.stopPropagation();const pop=btn.nextElementSibling,open=pop.classList.contains("open");$("fixtures").querySelectorAll(".score-popover.open").forEach(x=>x.classList.remove("open"));$("fixtures").querySelectorAll(".result-tag[aria-expanded='true']").forEach(x=>x.setAttribute("aria-expanded","false"));if(!open){analyticsEvent("Match Scorers Opened",{...analyticsContext(),team:selectedTeam||""});pop.classList.add("open");btn.setAttribute("aria-expanded","true")}}));document.onclick=e=>{if(!e.target.closest(".result-wrap")){$("fixtures").querySelectorAll(".score-popover.open").forEach(x=>x.classList.remove("open"));$("fixtures").querySelectorAll(".result-tag[aria-expanded='true']").forEach(x=>x.setAttribute("aria-expanded","false"))}};
   const cs=(c.scorers||[]).filter(x=>sameTeam(x.team,t)).sort((a,b)=>b.goals-a.goals||a.name.localeCompare(b.name,"it"));$("scorers").innerHTML=cs.length?cs.map(x=>'<div class="scorer-row"><div class="scorer-goals">'+esc(x.goals)+'</div><div class="scorer-name">'+esc(x.name)+'</div></div>').join(""):'<div class="empty2">Nessun marcatore ancora pubblicato.</div>';
   $("tbody").innerHTML=rows.map((x,i)=>'<tr class="'+(sameTeam(x.team,t)?"me ":"")+qualificationClass(c,g,i+1)+" "+leaguePositionClass(c,i+1)+'"><td>'+(i+1)+'</td><td>'+teamLink(x.team,c.id)+'</td><td>'+x.pg+'</td><td>'+x.v+'</td><td>'+x.n+'</td><td>'+x.p+'</td><td>'+x.pti+'</td></tr>').join("");
+ portalPush();
 }
 
-function openPortalModal(id){$(id).classList.add("open");document.body.style.overflow="hidden"}
+function openPortalModal(id){$(id).classList.add("open");document.body.style.overflow="hidden";$(id).querySelector(".portal-modal-card").scrollTop=0;portalPush()}
 function closePortalModals(){document.querySelectorAll(".portal-modal.open").forEach(x=>x.classList.remove("open"));if(!$("generalPage").classList.contains("open"))document.body.style.overflow=""}
 function activeCompetition(){return PORTAL.competitions.find(x=>x.id===selectedCompetitionId)||PORTAL.competitions[0]}
 
@@ -1138,7 +1226,7 @@ function openBracketPage(){
  $("rankingsTabs").style.display="none";$("groupsRankings").style.display="none";$("generalRanking").style.display="none";$("qualificationBanner").style.display="none";
  $("bracketPageContent").style.display="block";$("rankingsCompetition").textContent=c.name;
  $("generalPage").querySelector(".general-title h2").textContent="Tabellone";
- renderBracketPage();$("generalPage").scrollTop=0;
+ renderBracketPage();$("generalPage").scrollTop=0;portalPush();
 }
 function showTeamStandings(which){
  const bracket=which==="bracket";$("teamBracketPanel").style.display=bracket?"block":"none";$("teamGroupPanel").style.display=bracket?"none":"block";
@@ -1161,7 +1249,7 @@ function showRankingsView(view){ $("bracketPageContent").style.display="none";$(
  if(groups)renderGroupRankings();else renderGeneral();
 }
 function openRankings(source="team"){
- analyticsView("standings",{source});showRankingsView("groups");$("generalPage").classList.add("open");$("generalPage").setAttribute("aria-hidden","false");document.body.style.overflow="hidden";$("generalPage").scrollTop=0;
+ analyticsView("standings",{source});showRankingsView("groups");$("generalPage").classList.add("open");$("generalPage").setAttribute("aria-hidden","false");document.body.style.overflow="hidden";$("generalPage").scrollTop=0;portalPush();
 }
 function generalRows(c){
   const all=[];
@@ -1199,14 +1287,14 @@ function renderGeneral(){
 }
 $("resultsBtn").onclick=()=>{analyticsView("results",{source:"team"});renderResults();openPortalModal("resultsModal")};
 $("topScorersBtn").onclick=()=>{analyticsView("scorers",{source:"team"});renderTop();openPortalModal("scorersModal")};
-document.querySelectorAll("[data-close-modal]").forEach(b=>b.onclick=closePortalModals);
-document.querySelectorAll(".portal-modal").forEach(m=>m.addEventListener("click",e=>{if(e.target===m)closePortalModals()}));
+document.querySelectorAll("[data-close-modal]").forEach(b=>b.onclick=portalDismiss);
+document.querySelectorAll(".portal-modal").forEach(m=>m.addEventListener("click",e=>{if(e.target===m)portalDismiss()}));
 $("statsBtn").onclick=()=>openStatistics("team");
 $("generalBtn").onclick=()=>openRankings("team");$("bracketBtn").onclick=()=>openBracketPage();
 $("groupsTab").onclick=()=>showRankingsView("groups");
 $("overallTab").onclick=()=>showRankingsView("overall");
-$("generalBack").onclick=()=>{$("generalPage").classList.remove("open");$("generalPage").setAttribute("aria-hidden","true");document.body.style.overflow=""};
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){if($("generalPage").classList.contains("open"))$("generalBack").click();else closePortalModals()}});
+$("generalBack").onclick=portalDismiss;
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){if($("generalPage").classList.contains("open"))$("generalBack").click();else if(document.querySelector(".portal-modal.open"))portalDismiss()}});
 const standaloneMode=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
 if(standaloneMode){
   analyticsEvent("Standalone Open");
@@ -1218,6 +1306,12 @@ renderPublicCompetitions();
 analyticsEvent("Portal Open",{view:"home",mode:standaloneMode?"installed":"browser"});
 const requestedTeam=resolveTeam(new URLSearchParams(location.search).get("squadra"));
 const preferredTeam=favoriteTeam();
-if(requestedTeam){analyticsEvent("Team Entry",{source:"shared_link"});selectTeam(requestedTeam)}else if(preferredTeam){analyticsEvent("Team Entry",{source:"favorite"});selectTeam(preferredTeam)}
+if("scrollRestoration" in history)history.scrollRestoration="manual";
+const previousPortalState=history.state;
+if(previousPortalState?.portalNav===PORTAL_NAV_VERSION){portalNavReady=true;portalRestore(previousPortalState)}
+else{
+ if(requestedTeam){analyticsEvent("Team Entry",{source:"shared_link"});selectTeam(requestedTeam)}else if(preferredTeam){analyticsEvent("Team Entry",{source:"favorite"});selectTeam(preferredTeam)}
+ portalNavReady=true;const initial=portalState(0);history.replaceState(initial,"",portalUrl(initial.route));
+}
 </script>
 </body></html>
