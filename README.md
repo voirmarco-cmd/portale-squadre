@@ -45,7 +45,7 @@ Il sito pubblico mostra solo lo snapshot ufficiale: mai lettura live dei fogli. 
 - DISC: +1 per ammonizione, +3 per giornata di squalifica da espulsione; valore cumulativo manualmente modificabile nel foglio. Non farlo diminuire quando si azzerano gli ammoniti settimanali o si scontano squalifiche. Non azzerare DISC solo perché un elenco disciplinare è vuoto.
 - Fasce classifiche: `LEAGUE_ZONE_RULES`, colori per posizione, non squadra. Gabbione: 1–8 verde, 9–15 celeste (soglie richieste; non dedurre da esse il numero di squadre).
 - Normalizzare alias senza confondere società diverse. JAMBOREE C5 è diventata EVO ONE CLUB (13/11); JAMBOREE LIVORNO del Gabbione è distinta. PLESSO → PLESSO FC; ESTUDIANTES ACQUAVIVA → EST. ACQUAVIVA e CARROZZERIA LABRONICA → CARR. LABRONICA in classifica Gabbione; gestire anche TERM. PERUGINO / TERMOIDRAULICA PERUGINO.
-- Ritiro/sostituzioni: seguire i comunicati correnti; non ripristinare gare eliminate né statistiche annullate. Conservare lo storico valido. C7 formato andata/ritorno/andata; Gabbione: 15 squadre, composizione e formula confermate dall'utente il 02/12/2026. Prima fase di sola andata: 15 giornate, 14 partite e un riposo per squadra. Successivamente è prevista una divisione in due campionati; modalità, criteri e calendari saranno definiti dall'utente a tempo debito. Non anticipare la seconda fase né generare un ritorno della prima fase.
+- Ritiro/sostituzioni: seguire i comunicati correnti; non ripristinare gare eliminate né statistiche annullate. Conservare lo storico valido. C7 formato andata/ritorno/andata; Gabbione: 15 squadre, composizione e formula confermate dall'utente il 02/12/2026. Prima fase di sola andata: 15 giornate, 14 partite e un riposo per squadra. Al termine della prima fase, le prime 8 classificate comporranno la Serie A del Gabbione e le restanti 7 (posizioni 9–15) la Serie B, come indicato nell'app. Formula, calendari ed eventuale riporto dei punti della seconda fase saranno definiti dall'utente a tempo debito. Non anticipare la seconda fase né generare un ritorno della prima fase.
 
 ## 4. Marcatori — obbligatorio per ogni pubblicazione
 
@@ -113,7 +113,7 @@ Il codice letto il 02/12 carica `/posthog-init.js` e inoltra `analyticsEvent` si
 | 13/11 | Derivazione obbligatoria marcatori, Jolly, risultati settimanali, rinvii e alias EVO ONE CLUB. |
 | 17–25/11 | Banner temporanei, estesi alle squadre coinvolte; gestione TAV e aggiornamento dei rinvii. |
 | 27/11–01/12 | Correzioni marcatori/statistiche riferite alla gara effettiva; uniformare formule classifica. |
-| 02/12 | Squalifiche residue calcolate sulle gare effettive, tutti i campionati; revisione README e riferimenti attivi; confermate 15 squadre nel Gabbione, sola andata e futura divisione in due campionati da definire. |
+| 02/12 | Squalifiche residue calcolate sulle gare effettive, tutti i campionati; revisione README e riferimenti attivi; confermate 15 squadre nel Gabbione, sola andata e futura divisione: prime 8 in Serie A, ultime 7 in Serie B; formula della seconda fase da definire. |
 
 Nota storica Coppa C5 (14/10): girone N a 5 squadre, altri A–M a 4. Solo a fase gironi conclusa, determinare quinta reale con criteri ufficiali e sottrarre alle prime quattro, esclusivamente nella classifica generale, lo scontro contro la quinta (PG, V/N/P, punti, gol, differenza). Escludere quinta dalla graduatoria a 3 gare salvo regola specifica. Non alterare classifica girone, calendario, risultati o storico. Non applicare ai campionati.
 
