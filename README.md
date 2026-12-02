@@ -45,7 +45,7 @@ Il sito pubblico mostra solo lo snapshot ufficiale: mai lettura live dei fogli. 
 - DISC: +1 per ammonizione, +3 per giornata di squalifica da espulsione; valore cumulativo manualmente modificabile nel foglio. Non farlo diminuire quando si azzerano gli ammoniti settimanali o si scontano squalifiche. Non azzerare DISC solo perché un elenco disciplinare è vuoto.
 - Fasce classifiche: `LEAGUE_ZONE_RULES`, colori per posizione, non squadra. Gabbione: 1–8 verde, 9–15 celeste (soglie richieste; non dedurre da esse il numero di squadre).
 - Normalizzare alias senza confondere società diverse. JAMBOREE C5 è diventata EVO ONE CLUB (13/11); JAMBOREE LIVORNO del Gabbione è distinta. PLESSO → PLESSO FC; ESTUDIANTES ACQUAVIVA → EST. ACQUAVIVA e CARROZZERIA LABRONICA → CARR. LABRONICA in classifica Gabbione; gestire anche TERM. PERUGINO / TERMOIDRAULICA PERUGINO.
-- Ritiro/sostituzioni: seguire i comunicati correnti; non ripristinare gare eliminate né statistiche annullate. Conservare lo storico valido. C7 formato andata/ritorno/andata; Gabbione direttiva 13 squadre A/R e 26 giornate (verificare composizione effettiva: snapshot GitHub letto il 02/12 contiene 15 voci nei groups, quindi non assumere il numero come accertato né correggere senza riconciliare il comunicato).
+- Ritiro/sostituzioni: seguire i comunicati correnti; non ripristinare gare eliminate né statistiche annullate. Conservare lo storico valido. C7 formato andata/ritorno/andata; Gabbione: 15 squadre, composizione confermata dall'utente il 02/12/2026 e coerente con lo snapshot GitHub. Formula A/R; leggere il calendario corrente dal comunicato senza riutilizzare il precedente conteggio di 26 giornate.
 
 ## 4. Marcatori — obbligatorio per ogni pubblicazione
 
@@ -109,11 +109,11 @@ Il codice letto il 02/12 carica `/posthog-init.js` e inoltra `analyticsEvent` si
 | 10/10 | Analytics Vercel senza scrittura Blob; lettura integrale disciplinare ad ogni pubblicazione. |
 | 14/10 | Coppa C5: compensazione girone N, solo per classifica generale a fase conclusa (vedi nota storica). |
 | 06/11 | Sei campionati C5, coppe archiviate, fasce classifica, audit marcatori. |
-| 12/11 | DISC cumulativo manuale; C7 Serie A/B senza Coppa di Lega, Gabbione A/R. |
+| 12/11 | DISC cumulativo manuale; C7 Serie A/B senza Coppa di Lega, Gabbione A/R (composizione iniziale, superata). |
 | 13/11 | Derivazione obbligatoria marcatori, Jolly, risultati settimanali, rinvii e alias EVO ONE CLUB. |
 | 17–25/11 | Banner temporanei, estesi alle squadre coinvolte; gestione TAV e aggiornamento dei rinvii. |
 | 27/11–01/12 | Correzioni marcatori/statistiche riferite alla gara effettiva; uniformare formule classifica. |
-| 02/12 | Squalifiche residue calcolate sulle gare effettive, tutti i campionati; revisione README e riferimenti attivi. |
+| 02/12 | Squalifiche residue calcolate sulle gare effettive, tutti i campionati; revisione README e riferimenti attivi; confermate 15 squadre nel Gabbione. |
 
 Nota storica Coppa C5 (14/10): girone N a 5 squadre, altri A–M a 4. Solo a fase gironi conclusa, determinare quinta reale con criteri ufficiali e sottrarre alle prime quattro, esclusivamente nella classifica generale, lo scontro contro la quinta (PG, V/N/P, punti, gol, differenza). Escludere quinta dalla graduatoria a 3 gare salvo regola specifica. Non alterare classifica girone, calendario, risultati o storico. Non applicare ai campionati.
 
