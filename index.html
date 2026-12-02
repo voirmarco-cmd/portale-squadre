@@ -948,6 +948,8 @@ async function renderMatchImage(ctx,version){
   if(width<1)throw new Error("CardHidden");
   const canvas=await renderer(card,{backgroundColor:null,scale:Math.min(4,Math.max(2,1200/width)),useCORS:true,logging:false,removeContainer:true,onclone:(doc)=>{
    const cloned=doc.getElementById("next")?.closest(".next");if(!cloned)return;
+   // Export only public match details; remove the private team-specific Jolly box from the clone before measuring.
+   cloned.querySelectorAll("[data-jolly-status]").forEach(el=>el.remove());
    // html2canvas 1.4 does not parse CSS Color 4 color(srgb)/oklab.
    // Convert computed colors into ordinary rgba via one-pixel canvas.
    const pixel=doc.createElement("canvas");pixel.width=pixel.height=1;
