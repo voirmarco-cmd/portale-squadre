@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "@vercel/blob": "^2.3.0"
+    "@vercel/blob": "^2.3.0",
+    "html2canvas": "1.4.1"
   },
   "scripts": {
     "check:publication": "node scripts/validate-publication.mjs",

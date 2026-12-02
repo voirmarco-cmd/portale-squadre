@@ -12,5 +12,6 @@ mkdirSync(out,{recursive:true});
 for(const name of ["index.html","privacy.html","posthog-init.js","manifest.webmanifest","sw.js"]){
   copyFileSync(resolve(root,name),resolve(out,name));
 }
+copyFileSync(resolve(root,"node_modules/html2canvas/dist/html2canvas.min.js"),resolve(out,"html2canvas.min.js"));
 cpSync(resolve(root,"icons"),resolve(out,"icons"),{recursive:true});
 console.log("[Pubblicazione] File pubblici preparati in public/; controlli marcatori superati.");

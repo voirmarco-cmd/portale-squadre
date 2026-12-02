@@ -5,7 +5,8 @@
     "Portal Open", "Portal View", "Team Selected", "Team Entry",
     "Competition Viewed", "Match Scorers Opened", "Standings Tab",
     "Favorite Added", "Favorite Removed", "Team Shared", "Search Used",
-    "Sport Filter", "Standalone Open", "Standalone First Open", "Change Team"
+    "Sport Filter", "Standalone Open", "Standalone First Open", "Change Team",
+    "Match Shared", "Shared Match Opened", "Match Share Image Clicked", "Match Share Image Generated", "Match Share Image ShareOpened", "Match Share Image Shared", "Match Share Image Cancelled", "Match Share Image Failed", "Match Share Image Downloaded", "Match Share Link Copied"
   ]);
   const pending = [];
   let ready = false;
@@ -13,7 +14,7 @@
     if (!allowed.has(name)) return;
     const safe = {};
     for (const [key, value] of Object.entries(properties || {})) {
-      if (/^(team|competition|sport|view|source|tab|mode|match|fixture|filter|competitions)$/.test(key) &&
+      if (/^(team|competition|sport|view|source|tab|mode|match|fixture|filter|competitions|method|stage|reason)$/.test(key) &&
           (typeof value === "string" || typeof value === "number")) {
         safe[key] = String(value).slice(0, 120);
       }

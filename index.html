@@ -299,6 +299,18 @@ html[data-theme="dark"] .jolly-status.unplayable .jolly-label{color:#f3b488}
 .shared-match-note{font-size:12px;color:var(--muted);text-align:center;line-height:1.45}
 .shared-match-home{display:block;text-align:center;padding:11px;border:1px solid var(--line);border-radius:12px;color:var(--ink);font-weight:750;text-decoration:none}
 @media(max-width:360px){.next .match-whatsapp{padding:5px 8px;min-height:36px}}
+.next .match-whatsapp{font-family:inherit;cursor:pointer}
+.next .match-whatsapp[disabled]{opacity:.65;cursor:wait}
+.match-image-dialog{width:min(560px,calc(100% - 24px));max-height:90dvh;overflow:auto;border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);padding:17px;box-shadow:var(--shadow)}
+.match-image-dialog::backdrop{background:rgba(0,0,0,.62)}
+.match-image-dialog header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.match-image-dialog h3{margin:0;font:800 24px "Barlow Condensed",sans-serif}
+.match-image-preview{display:block;width:100%;height:auto;border-radius:12px}
+.match-image-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.match-image-actions button,.match-image-actions a{font:700 14px inherit;font-family:inherit;border:1px solid var(--line);border-radius:10px;padding:11px 13px;background:var(--card);color:var(--ink);text-decoration:none;cursor:pointer}
+.match-image-actions .primary{background:#187b49;color:white;border-color:#187b49;font-weight:800;flex:1}
+.match-image-actions [hidden],.match-image-preview[hidden]{display:none!important}
+.match-image-status{font-size:13px;color:var(--muted);margin:10px 0 0;line-height:1.4}
 </style></head><body>
 <div class="wrap"><aside class="ios-install" id="iosInstall" aria-label="Installa Portale NCC"><button class="ios-install-close" id="iosInstallClose" type="button" aria-label="Chiudi">×</button><strong>Installa Portale NCC sul tuo iPhone</strong><p>Accesso rapido a calendario, classifica e partite.</p><div class="ios-how"><span class="ios-share">⇧</span> Condividi &nbsp;→&nbsp; Aggiungi alla schermata Home</div></aside><section class="hero"><div class="hero-actions"><button class="home-toggle" id="homeToggle" type="button" aria-label="Torna alla home" title="Home"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path fill="currentColor" d="M3 10.6 12 3l9 7.6v9.1c0 .7-.6 1.3-1.3 1.3h-5.2v-6.2h-5V21H4.3C3.6 21 3 20.4 3 19.7v-9.1Z"/></svg></button><button class="theme-toggle" id="themeToggle" type="button" aria-label="Attiva modalità notte" title="Cambia tema">☾</button></div>
 <div class="brand"><img class="logo" src="/icons/icon-192.png" alt="A.S.D. Nuovo Centro Coteto"><div><div class="brandname">Nuovo Centro Coteto</div><div class="brandsub">Portale competizioni</div></div></div>
@@ -321,6 +333,7 @@ html[data-theme="dark"] .jolly-status.unplayable .jolly-label{color:#f3b488}
 <section class="card"><div class="eyebrow">Marcatori squadra</div><div id="scorers"></div></section><section class="card disciplinary-card"><div class="eyebrow">Disciplinare</div><div id="disciplinary"></div></section>
 </div>
 </div></main></div>
+<dialog class="match-image-dialog" id="matchImageDialog" aria-labelledby="matchImageTitle"><header><h3 id="matchImageTitle">Condividi partita</h3><button type="button" class="modal-close" id="matchImageClose" aria-label="Chiudi">×</button></header><img class="match-image-preview" id="matchImagePreview" alt="Anteprima della prossima partita" hidden><p class="match-image-status" id="matchImageStatus" role="status" aria-live="polite"></p><div class="match-image-actions"><button type="button" class="primary" id="matchImageNative" hidden>Condividi foto</button><button type="button" id="matchImageDownload" hidden>Salva PNG</button><button type="button" id="matchImageCopy">Copia testo e link</button><a id="matchImageText" target="_blank" rel="noopener noreferrer">WhatsApp · solo testo</a></div></dialog>
 <div class="portal-modal" id="sharedMatchModal" role="dialog" aria-modal="true" aria-labelledby="sharedMatchTitle"><div class="portal-modal-card"><div class="portal-modal-head"><div><div class="eyebrow" id="sharedMatchCompetition">Portale NCC</div><h3 id="sharedMatchTitle">Scheda partita</h3></div><button class="modal-close" type="button" data-close-modal aria-label="Chiudi">×</button></div><div class="modal-body" id="sharedMatchContent"></div></div></div>
 <div class="portal-modal" id="resultsModal" role="dialog" aria-modal="true" aria-labelledby="resultsModalTitle"><div class="portal-modal-card"><div class="portal-modal-head"><div><div class="eyebrow">Settimana corrente</div><h3 id="resultsModalTitle">Risultati</h3></div><button class="modal-close" type="button" data-close-modal aria-label="Chiudi">×</button></div><div class="modal-body" id="weekResults"></div></div></div>
 <div class="portal-modal" id="statsModal" role="dialog" aria-modal="true" aria-labelledby="statsModalTitle"><div class="portal-modal-card stats-card"><div class="portal-modal-head"><div><div class="eyebrow" id="statsCompetition"></div><h3 id="statsModalTitle">Statistiche</h3></div><button class="modal-close" type="button" data-close-modal aria-label="Chiudi">×</button></div><div class="modal-body" id="statsContent"></div></div></div>
@@ -870,14 +883,119 @@ function resolveSharedMatch(key,competitions=PORTAL.competitions){
  return matches.length===1?matches[0]:null;
 }
 function sharedMatchUrl(key){const u=new URL("/",location.origin);u.searchParams.set("partita",key);return u.toString()}
-function matchShareMarkup(c,f){
- const key=sharedMatchKey(c,f);if(!key||!resolveSharedMatch(key))return "";
+function matchShareText(c,f){
  const when=jollyDate(c,f)?[f.date,f.time].filter(Boolean).join(" · "):"Data e orario da definire";
  const field=f.field&&f.field!=="—"?"Campo "+f.field:"Campo da definire";
- const message=["⚽ "+canon(f.home)+" – "+canon(f.away),c.sport+" · "+c.name,when+" · "+field,"","Consulta la scheda aggiornata per eventuali variazioni: ",sharedMatchUrl(key)].join("\n");
- const href="https://wa.me/?text="+encodeURIComponent(message);
- return '<a class="match-whatsapp" href="'+esc(href)+'" target="_blank" rel="noopener noreferrer" aria-label="Condividi la partita su WhatsApp" title="Condividi su WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.6a8.6 8.6 0 0 1-12.8 7.5L3 20.5l1.4-4.5a8.6 8.6 0 1 1 16.1-4.4Z"/><path d="M8.2 7.2c-.7.4-.8 1.6-.3 2.7 1.1 2.3 2.7 3.9 5 5 .9.4 2 .3 2.6-.4l.5-.8-2.6-1.3-.9 1c-1.4-.6-2.5-1.6-3-3l1-.9-1.3-2.6Z"/></svg><span>WhatsApp</span></a>';
+ return ["⚽ "+canon(f.home)+" – "+canon(f.away),c.sport+" · "+c.name,when+" · "+field,"Consulta la scheda aggiornata per eventuali variazioni:",sharedMatchUrl(sharedMatchKey(c,f))].join("\n");
 }
+function matchShareMarkup(c,f){
+ const key=sharedMatchKey(c,f);if(!key||!resolveSharedMatch(key))return "";
+ return '<button type="button" class="match-whatsapp" data-html2canvas-ignore aria-label="Condividi la foto della partita" title="Condividi la foto della partita"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m3 17 5-5 4 4 4-6 5 7"/></svg><span>Condividi</span></button>';
+}
+let matchRendererPromise=null,matchImageSession=null;
+function loadMatchRenderer(){
+ if(typeof window.html2canvas==="function")return Promise.resolve(window.html2canvas);
+ if(!matchRendererPromise)matchRendererPromise=new Promise((resolve,reject)=>{
+  const script=document.createElement("script");script.src="/html2canvas.min.js";script.async=true;
+  const timer=setTimeout(()=>{script.remove();reject(new Error("RendererTimeout"))},12000);
+  script.onload=()=>{clearTimeout(timer);typeof window.html2canvas==="function"?resolve(window.html2canvas):reject(new Error("RendererUnavailable"))};
+  script.onerror=()=>{clearTimeout(timer);script.remove();reject(new Error("RendererUnavailable"))};
+  document.head.appendChild(script);
+ }).catch(error=>{matchRendererPromise=null;throw error});
+ return matchRendererPromise;
+}
+function matchImageEvent(name,ctx,extra={}){
+ analyticsEvent(name,{competition:ctx.c.id,sport:sportKey(ctx.c),team:ctx.t,match:sharedMatchKey(ctx.c,ctx.f),source:"next_match_box",...extra});
+}
+function setMatchImageStatus(message){$("matchImageStatus").textContent=message}
+function releaseMatchImage(){
+ if(matchImageSession?.url)URL.revokeObjectURL(matchImageSession.url);
+ matchImageSession=null;$("matchImagePreview").removeAttribute("src");$("matchImagePreview").hidden=true;
+}
+function canShareMatchFile(file,text){
+ try{return typeof navigator.share==="function"&&typeof navigator.canShare==="function"&&navigator.canShare({files:[file],text})}catch(_){return false}
+}
+async function prepareMatchImage(c,t,f){
+ const dialog=$("matchImageDialog");if(dialog.open)return;
+ releaseMatchImage();
+ const ctx={c,t,f,text:matchShareText(c,f),file:null,url:null};
+ matchImageSession=ctx;
+ matchImageEvent("Match Share Image Clicked",ctx);
+ $("matchImageNative").hidden=true;$("matchImageDownload").hidden=true;
+ $("matchImageText").href="https://wa.me/?text="+encodeURIComponent(ctx.text);
+ setMatchImageStatus("Preparazione della foto…");
+ dialog.showModal();
+ try{
+  const card=$("next").closest(".next");
+  // Render the live card, rather than a second manually maintained graphic.
+  const renderer=await loadMatchRenderer();
+  if(document.fonts?.ready)await document.fonts.ready;
+  if(matchImageSession!==ctx||!dialog.open)return;
+  if(!card?.isConnected||!card.querySelector(".match-whatsapp")||selectedTeam!==t||selectedCompetitionId!==c.id)throw new Error("CardChanged");
+  const width=card.getBoundingClientRect().width;
+  if(width<1)throw new Error("CardHidden");
+  // Preserve layout, including light/dark theme, with a crisp export.
+  const canvas=await renderer(card,{backgroundColor:null,scale:Math.min(4,Math.max(2,1200/width)),useCORS:true,logging:false,removeContainer:true,onclone:(doc)=>{
+   const cloned=doc.getElementById("next")?.closest(".next");if(!cloned)return;
+   // html2canvas 1.4 does not parse CSS Color 4 color(srgb)/oklab.
+   // Convert computed colors into ordinary rgba via one-pixel canvas.
+   const pixel=doc.createElement("canvas");pixel.width=pixel.height=1;
+   const pc=pixel.getContext("2d",{willReadFrequently:true});
+   const view=doc.defaultView;
+   for(const node of [cloned,...cloned.querySelectorAll("*")]){
+    const style=view.getComputedStyle(node);
+    for(const prop of ["color","backgroundColor","borderTopColor","borderRightColor","borderBottomColor","borderLeftColor"]){
+     const value=style[prop];if(!/^(color|oklch|oklab|lch|lab|color-mix)\(/i.test(value))continue;
+     pc.clearRect(0,0,1,1);pc.fillStyle=value;pc.fillRect(0,0,1,1);
+     const [r,g,b,a]=pc.getImageData(0,0,1,1).data;node.style[prop]="rgba("+r+","+g+","+b+","+(a/255)+")";
+    }
+   }
+   cloned.querySelectorAll(".sanction-popover").forEach(el=>el.classList.remove("open"));
+  }});
+  const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error("PngUnavailable")),"image/png"));
+  if(matchImageSession!==ctx||!dialog.open)return;
+  ctx.file=new File([blob],"NCC-"+teamKey(f.home)+"-"+teamKey(f.away)+".png",{type:"image/png"});
+  ctx.url=URL.createObjectURL(blob);
+  $("matchImagePreview").src=ctx.url;$("matchImagePreview").hidden=false;
+  $("matchImageDownload").hidden=false;
+  const supported=canShareMatchFile(ctx.file,ctx.text);
+  $("matchImageNative").hidden=!supported;
+  setMatchImageStatus(supported?"Condividi la foto con il testo e il link aggiornato. Alcune app potrebbero non importare la didascalia.":"Su questo dispositivo salva la foto e copia il testo con il link, poi allegali in WhatsApp o nel social preferito.");
+  matchImageEvent("Match Share Image Generated",ctx,{method:supported?"native":"download"});
+ }catch(error){
+  if(matchImageSession!==ctx)return;
+  setMatchImageStatus("Non è stato possibile generare la foto. Puoi comunque copiare il testo o condividerlo su WhatsApp.");
+  matchImageEvent("Match Share Image Failed",ctx,{stage:"generate",reason:error?.name||"Error"});
+ }
+}
+$("matchImageClose").addEventListener("click",()=>$("matchImageDialog").close());
+$("matchImageDialog").addEventListener("close",releaseMatchImage);
+$("matchImageNative").addEventListener("click",async()=>{
+ const ctx=matchImageSession;if(!ctx?.file)return;
+ if(!canShareMatchFile(ctx.file,ctx.text)){setMatchImageStatus("Condivisione foto non disponibile: salva il PNG e copia il testo.");return}
+ // A fresh user gesture is required on Safari and other mobile browsers.
+ const button=$("matchImageNative");button.disabled=true;
+ try{
+  matchImageEvent("Match Share Image ShareOpened",ctx,{method:"native"});
+  await navigator.share({files:[ctx.file],text:ctx.text});
+  matchImageEvent("Match Share Image Shared",ctx,{method:"native"});
+  if(matchImageSession===ctx)setMatchImageStatus("Condivisione consegnata al sistema. Il link rimane consultabile.");
+ }catch(error){
+  if(error?.name==="AbortError")matchImageEvent("Match Share Image Cancelled",ctx,{method:"native"});
+  else {matchImageEvent("Match Share Image Failed",ctx,{stage:"share",reason:error?.name||"Error"});if(matchImageSession===ctx)setMatchImageStatus("Condivisione non riuscita: salva il PNG e copia il testo.");}
+ }finally{button.disabled=false}
+});
+$("matchImageDownload").addEventListener("click",()=>{
+ const ctx=matchImageSession;if(!ctx?.url)return;
+ const a=document.createElement("a");a.href=ctx.url;a.download=ctx.file.name;a.click();
+ matchImageEvent("Match Share Image Downloaded",ctx,{method:"download"});
+});
+$("matchImageCopy").addEventListener("click",async()=>{
+ const ctx=matchImageSession;if(!ctx)return;
+ try{await navigator.clipboard.writeText(ctx.text);matchImageEvent("Match Share Link Copied",ctx,{method:"clipboard"});if(matchImageSession===ctx)setMatchImageStatus("Testo e link copiati: puoi incollarli nella didascalia della foto.")}
+ catch(_){if(matchImageSession===ctx){const input=document.createElement("textarea");input.value=ctx.text;input.readOnly=true;input.style.width="100%";input.rows=5;$("matchImageStatus").replaceChildren(input);input.select()}}
+});
+$("matchImageText").addEventListener("click",()=>{const ctx=matchImageSession;if(ctx)matchImageEvent("Match Shared",ctx,{method:"whatsapp_text"})});
 function openSharedMatch(key){
  currentSharedMatch=key;
  const match=resolveSharedMatch(key),root=$("sharedMatchContent");
@@ -917,7 +1035,7 @@ function selectCompetition(id){
   const teamMatches=(c.fixtures||[]).filter(f=>sameTeam(f.home,t)||sameTeam(f.away,t));
   const teamRests=leagueRestFixtures(c).filter(f=>sameTeam(f.team,t));
   const fs=fixtureCalendarOrder(c,[...teamMatches,...teamRests]),possibleFinal=possibleFinalForTeam(c,t);if(possibleFinal)fs.push(possibleFinal);const n=fs.find(f=>!f.result&&!f.possibleFinal&&!f.bye);currentJollyContext=n&&isLeague?{c,t,f:n}:null;
-  if(n){const nextCountdown=fixtureCountdown(n.date,c.name),homeTeam=canon(n.home),opp=homeTeam===t?n.away:n.home;$("next").innerHTML=(isRecentlyModified(n)?'<span class="next-modified-label" aria-label="Partita modificata di recente">MODIFICATO</span>':'')+'<div class="next-head"><div class="match-kickoff">'+esc(n.date)+' <span class="time">· '+esc(n.time)+'</span></div>'+(n.recovery?'<span class="recovery-tag">RECUPERO</span>':'')+(nextCountdown?'<div class="next-countdown '+nextCountdown.cls+'">'+nextCountdown.text+'</div>':'')+'</div><div class="match"><div class="club">'+(sameTeam(n.home,t)?esc(n.home):teamLink(n.home,c.id))+(true?opponentSanctionBadge(n.home):'')+'</div><div class="vs">VS</div><div class="club away">'+(sameTeam(n.away,t)?esc(n.away):teamLink(n.away,c.id))+(true?opponentSanctionBadge(n.away):'')+'</div></div><div class="match-place"><span class="place-item">'+(n.field!=="—"?"Campo "+esc(n.field):"Campo da definire")+'</span><span class="place-item">'+esc(fixtureStageLabel(n))+'</span>'+matchShareMarkup(c,n)+'</div>'+(isLeague?jollyHtml(c,t,n):'');const matchShare=$('next').querySelector('.match-whatsapp');if(matchShare)matchShare.addEventListener('click',()=>analyticsEvent('Match Shared',{competition:c.id,sport:sportKey(c),team:t,match:sharedMatchKey(c,n),method:'whatsapp'}));document.querySelectorAll("#next .opponent-sanction-btn").forEach(b=>b.onclick=e=>{e.stopPropagation();const p=b.nextElementSibling,open=p.classList.toggle("open");b.setAttribute("aria-expanded",open?"true":"false")});}else if(c.id==="coppa-bartoli-bassano-c5-2026" && (c.fixtures||[]).some(f=>f.date==="lun 26/10"&&!f.result)) $("next").innerHTML='<div class="next-head"><div class="match-kickoff">QUARTI DI FINALE</div></div><div class="match-place"><span class="place-item">Mercoledì 28 o giovedì 29 ottobre</span></div><div class="note" style="margin-top:12px">Giorno esatto, orario, campo e avversario saranno comunicati lunedì 26 ottobre, al termine dei recuperi.</div>';else $("next").innerHTML='<div class="note">Nessuna gara futura pubblicata.</div>';
+  if(n){const nextCountdown=fixtureCountdown(n.date,c.name),homeTeam=canon(n.home),opp=homeTeam===t?n.away:n.home;$("next").innerHTML=(isRecentlyModified(n)?'<span class="next-modified-label" aria-label="Partita modificata di recente">MODIFICATO</span>':'')+'<div class="next-head"><div class="match-kickoff">'+esc(n.date)+' <span class="time">· '+esc(n.time)+'</span></div>'+(n.recovery?'<span class="recovery-tag">RECUPERO</span>':'')+(nextCountdown?'<div class="next-countdown '+nextCountdown.cls+'">'+nextCountdown.text+'</div>':'')+'</div><div class="match"><div class="club">'+(sameTeam(n.home,t)?esc(n.home):teamLink(n.home,c.id))+(true?opponentSanctionBadge(n.home):'')+'</div><div class="vs">VS</div><div class="club away">'+(sameTeam(n.away,t)?esc(n.away):teamLink(n.away,c.id))+(true?opponentSanctionBadge(n.away):'')+'</div></div><div class="match-place"><span class="place-item">'+(n.field!=="—"?"Campo "+esc(n.field):"Campo da definire")+'</span><span class="place-item">'+esc(fixtureStageLabel(n))+'</span>'+matchShareMarkup(c,n)+'</div>'+(isLeague?jollyHtml(c,t,n):'');const matchShare=$('next').querySelector('.match-whatsapp');if(matchShare)matchShare.addEventListener('click',()=>prepareMatchImage(c,t,n));document.querySelectorAll("#next .opponent-sanction-btn").forEach(b=>b.onclick=e=>{e.stopPropagation();const p=b.nextElementSibling,open=p.classList.toggle("open");b.setAttribute("aria-expanded",open?"true":"false")});}else if(c.id==="coppa-bartoli-bassano-c5-2026" && (c.fixtures||[]).some(f=>f.date==="lun 26/10"&&!f.result)) $("next").innerHTML='<div class="next-head"><div class="match-kickoff">QUARTI DI FINALE</div></div><div class="match-place"><span class="place-item">Mercoledì 28 o giovedì 29 ottobre</span></div><div class="note" style="margin-top:12px">Giorno esatto, orario, campo e avversario saranno comunicati lunedì 26 ottobre, al termine dei recuperi.</div>';else $("next").innerHTML='<div class="note">Nessuna gara futura pubblicata.</div>';
   const rows=[...((c.standings||{})[g]||[])].sort((a,b)=>(b.pti-a.pti)||(b.dr-a.dr)||(b.rf-a.rf)||a.team.localeCompare(b.team,"it"));
   const roundCounts=fs.reduce((m,f)=>(m[f.round]=(m[f.round]||0)+1,m),{});$("fixtures").innerHTML=fs.map(f=>{if(f.bye)return '<div class="fixture fixture-rest" data-calendar-match><div class="when">'+f.round+'ª GIORNATA</div><div class="fixture-main"><div class="opp">RIPOSA</div><span class="fixture-sub">Nessuna partita prevista in questa giornata</span></div></div>';const home=sameTeam(f.home,t),opp=home?f.away:f.home,scheduled=f.time&&norm(f.time)!=="da definire"&&!norm(f.date).startsWith("dal "),doubleTurn=fs.filter(x=>x.round===f.round&&x.date===f.date&&String(x.result||"").toUpperCase()!=="RINV").length>1,oldWeek=fixtureWeekHasPassed(f.date,c.name),pastFixture=(()=>{const m=String(f.date||"").match(/(\d{1,2})\/(\d{1,2})/);if(!m)return false;const y=Number((String(c.name||"").match(/\b(20\d{2})\b/)||[])[1]||new Date().getFullYear());const d=new Date(y+(c.type==="Campionato"&&Number(m[2])<7?1:0),Number(m[2])-1,Number(m[1]));const now=new Date();return d<new Date(now.getFullYear(),now.getMonth(),now.getDate())})(),countdown=scheduled&&!f.result?fixtureCountdown(f.date,c.name):null,right=f.result?(()=>{if(String(f.result).toUpperCase()==="JOLLY"){const by=f.jollyBy||"";return '<div class="result-wrap"><span class="result-tag jolly-result">'+(sameTeam(by,t)?"JG":"JS")+'</span></div>';}const postponed=String(f.result).toUpperCase()==="RINV";if(postponed)return '<div class="result-wrap"><span class="result-tag postponed">RINV</span></div>';const parts=String(f.result).split("-").map(Number),gf=home?parts[0]:parts[1],ga=home?parts[1]:parts[0],cls=gf>ga?"win":gf<ga?"loss":"draw",shown=gf+"-"+ga;if(f.resultType==="tavolino")return '<div class="result-wrap"><span class="result-tag '+cls+'">'+esc(shown)+' TAV</span></div>';const side=home?"home":"away",frozen=f.matchScorers?f.matchScorers[side]:undefined,scorers=Array.isArray(frozen)?frozen:[],detail=gf===0?'<span>Nessun marcatore</span>':frozen===null?'<span>Marcatori in verifica.</span>':scorers.length?scorers.map(x=>'<span>'+esc(x.name)+(Number(x.goals)>1?' ×'+esc(x.goals):'')+'</span>').join("")+(f.decidedByDcr?'':Math.max(0,gf-scorers.reduce((n,x)=>n+Number(x.goals||0),0))>0?'<span>Gol non attribuito'+(gf-scorers.reduce((n,x)=>n+Number(x.goals||0),0)>1?' ×'+(gf-scorers.reduce((n,x)=>n+Number(x.goals||0),0)):'')+'</span>':''):'<span>Marcatori non pubblicati.</span>';return '<div class="result-wrap"><button type="button" class="result-tag '+cls+'" aria-expanded="false" aria-label="Mostra marcatori">'+esc(shown)+'</button><div class="score-popover"><strong>Marcatori</strong>'+detail+(f.matchScorersStatus?.[side]==="partial"?'<span>Elenco parziale; altri marcatori in verifica.</span>':'')+(f.decidedByDcr?'<span>Finale decisa ai rigori.</span>':'')+'</div></div>'})():f.possibleFinal?'<div class="tag">SE QUALIFICATA</div>':countdown?'<div class="countdown '+countdown.cls+'">'+countdown.text+'</div>':'<div class="tag">'+(scheduled?"in programma":"non programmata")+'</div>';return '<div class="fixture" data-calendar-match><div class="when">'+esc(f.date)+'<span class="ftime">'+esc(f.time)+'</span></div><div class="fixture-main"><div class="opp">vs '+teamLink(opp,c.id)+'</div><span class="fixture-sub">'+(f.possibleFinal?"EVENTUALE FINALE · ":"")+(f.field!=="—"?"Campo "+esc(f.field):"Orario/campo da definire")+'</span>'+(isRecentlyModified(f)&&!pastFixture?'<span class="modified-tag">modificato</span>':'')+(f.recovery?'<span class="recovery-tag">recupero</span>':'')+(doubleTurn&&!pastFixture?'<span class="double-tag">doppio turno</span>':'')+'</div>'+right+'</div>'}).join("");wireCalendarToggle($("fixtures"));$("fixtures").querySelectorAll("button.result-tag").forEach(btn=>btn.addEventListener("click",e=>{e.stopPropagation();const pop=btn.nextElementSibling,open=pop.classList.contains("open");$("fixtures").querySelectorAll(".score-popover.open").forEach(x=>x.classList.remove("open"));$("fixtures").querySelectorAll(".result-tag[aria-expanded='true']").forEach(x=>x.setAttribute("aria-expanded","false"));if(!open){analyticsEvent("Match Scorers Opened",{...analyticsContext(),team:selectedTeam||""});pop.classList.add("open");btn.setAttribute("aria-expanded","true")}}));document.onclick=e=>{if(!e.target.closest(".result-wrap")){$("fixtures").querySelectorAll(".score-popover.open").forEach(x=>x.classList.remove("open"));$("fixtures").querySelectorAll(".result-tag[aria-expanded='true']").forEach(x=>x.setAttribute("aria-expanded","false"))}};
   const cs=(c.scorers||[]).filter(x=>sameTeam(x.team,t)).sort((a,b)=>b.goals-a.goals||a.name.localeCompare(b.name,"it"));$("scorers").innerHTML=cs.length?cs.map(x=>'<div class="scorer-row"><div class="scorer-goals">'+esc(x.goals)+'</div><div class="scorer-name">'+esc(x.name)+'</div></div>').join(""):'<div class="empty2">Nessun marcatore ancora pubblicato.</div>';
