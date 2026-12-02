@@ -84,6 +84,14 @@ Statistiche pubbliche dei campionati: nel codice corrente esistono `openStatisti
 
 Preservare dati elementari e storico anche per competizioni archiviate: gara con identità stabile, competizione/edizione/sport, data, turno, orario/campo, squadre, risultato; marcatura con data, squadra, giocatore, reti, matchId o null e stato matched/unmatched/ambiguous. Non confondere schema logico desiderato con archivio separato già implementato.
 
+### Condivisione WhatsApp della prossima partita (02/12/2026)
+
+- Nel box Prossima partita dei campionati, pulsante compatto WhatsApp sulla riga campo/giornata, senza nuova card. Testo precompilato con gara, competizione, data/ora/campo e avvertenza di consultare il link aggiornato.
+- Link pubblico `/?partita=<chiave>` apre una scheda dedicata direttamente, senza selezionare la squadra. Chiave logica `competitionId~round~teamKey(home)~teamKey(away)`, indipendente da data, ora, campo e risultato. Recupero e riga RINV/JOLLY della stessa gara condividono la chiave; risolvere verso il recupero corrente, non la riga originaria. In caso ambiguo/non trovato, mostrare indisponibilità senza scegliere una gara a caso.
+- Nelle pubblicazioni future preservare le identità logiche delle gare già condivise. Se si cambia turno, squadra (rinomina non gestita dagli alias), categoria o orientamento di un incontro che rimane lo stesso, conservare le chiavi precedenti nell'array `fixture.shareAliases` anche sulle righe di recupero pertinenti. Non trasferire un link a un incontro diverso per una sostituzione reale. Conservare le gare archiviate; non promettere la disponibilità di una gara cancellata. Non dipendere da programOrder, data o ora.
+- Scheda con stato, data/ora/campo aggiornati, recupero, punteggio e marcatori se conclusa; non inventare orari precedenti. Il messaggio WhatsApp già inviato non cambia, il link sì. Service worker senza cache dei risultati, Vercel con revalidazione. Analytics `Match Shared` registra apertura del flusso WhatsApp (non invio confermato); `Shared Match Opened` apertura scheda.
+- Test statico iniziale: 1.152 righe campionati, nessuna chiave ambigua, 29 recuperi risolti; simulazione variazione e risultato su recupero riuscita. Non equivale a test browser/mobile.
+
 ## 8. Analytics
 
 Il codice letto il 02/12 carica `/posthog-init.js` e inoltra `analyticsEvent` sia a `window.va` (Vercel Web Analytics) sia a `portalPosthogCapture` se disponibili; Team Shared/Favorite Added/Favorite Removed chiamano anche /api/share-click. Verificare raccolta effettiva dal provider, non assumere che gli eventi siano arrivati.
@@ -114,6 +122,7 @@ Il codice letto il 02/12 carica `/posthog-init.js` e inoltra `analyticsEvent` si
 | 17–25/11 | Banner temporanei, estesi alle squadre coinvolte; gestione TAV e aggiornamento dei rinvii. |
 | 27/11–01/12 | Correzioni marcatori/statistiche riferite alla gara effettiva; uniformare formule classifica. |
 | 02/12 | Squalifiche residue calcolate sulle gare effettive, tutti i campionati; revisione README e riferimenti attivi; confermate 15 squadre nel Gabbione, sola andata e futura divisione: prime 8 in Serie A, ultime 7 in Serie B; formula della seconda fase da definire. |
+| 02/12 (successivo) | Condivisione WhatsApp con link stabile alla gara e scheda aggiornata. |
 
 Nota storica Coppa C5 (14/10): girone N a 5 squadre, altri A–M a 4. Solo a fase gironi conclusa, determinare quinta reale con criteri ufficiali e sottrarre alle prime quattro, esclusivamente nella classifica generale, lo scontro contro la quinta (PG, V/N/P, punti, gol, differenza). Escludere quinta dalla graduatoria a 3 gare salvo regola specifica. Non alterare classifica girone, calendario, risultati o storico. Non applicare ai campionati.
 
