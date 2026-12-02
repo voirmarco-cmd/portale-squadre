@@ -1,232 +1,122 @@
-# Portale Squadre
+# Portale Squadre — manuale operativo NCC
 
-Portale ufficiale Nuovo Centro Coteto.
+Ultima revisione: **2 dicembre 2026**. Questo documento è il punto di partenza di ogni nuova chat sul progetto. Le regole correnti prevalgono su quelle storiche; verificare sempre codice, fonti e deployment reali. Aggiornare le sezioni interessate quando cambiano le direttive, senza duplicarle. La cronologia in fondo registra le decisioni, non introduce regole alternative.
 
-## Convenzione operativa
+## 1. Riferimenti e fonti correnti
 
-Quando Marco scrive in ChatGPT:
-
-**PUBBLICA PORTALE SQUADRE**
-
-il comando significa:
-
-1. leggere i dati approvati dai Google Sheets interni dell'organizzazione;
-2. generare uno snapshot ufficiale dei dati da pubblicare;
-3. aggiornare questo repository GitHub con la nuova versione del portale;
-4. lasciare che Vercel esegua il nuovo deployment sullo stesso indirizzo pubblico;
-5. mantenere il portale pubblico separato dai fogli di lavoro interni, senza lettura live dei Google Sheets.
-
-URL pubblico di riferimento:
-
-https://portale-squadre.vercel.app/
-
-Repository:
-
-https://github.com/voirmarco-cmd/portale-squadre
-
-## Timestamp dell'ultima pubblicazione ufficiale
-
-A ogni comando **PUBBLICA PORTALE SQUADRE** che aggiorna ufficialmente i dati pubblici (risultati, marcatori, calendari, classifiche, disciplinare), impostare nello snapshot il timestamp reale della pubblicazione, con **data, ora e minuto nel fuso Europe/Rome**. Il frontend deve mostrare sempre l'orario, nel formato `Aggiornato: 4 novembre 2026 · 21:45` (esempio di formato, non un valore da usare). Non lasciare `meta.publishedTime` vuoto nelle nuove pubblicazioni; verificare che il timestamp corrisponda al rilascio ufficiale effettivo. Per commit minori (grafica, configurazione PWA, correzioni tecniche) **non aggiornare** il timestamp: deve continuare a rappresentare l'ultima pubblicazione ufficiale dei dati, non l'ultimo deployment Vercel. Non inventare orari per snapshot storici che ne sono privi.
-
-## Regola marcatori, per tutte le coppe e i campionati (6 novembre 2026)
-
-**A ogni PUBBLICA PORTALE SQUADRE** leggere sempre le marcature individuali e i risultati delle fonti Google Sheets correnti di ciascuna competizione, non soltanto i risultati. Il controllo GitHub Actions `check-match-scorers.yml` esamina inoltre tutti gli snapshot pubblicati, inclusi quelli dei campionati, dopo ogni modifica al portale e ogni giorno. Questo audit **non importa autonomamente i dati Google**: la lettura autorizzata delle fonti resta parte del workflow di pubblicazione.
-
-Procedura obbligatoria di generazione dello snapshot:
-1. Leggere il calendario delle gare, le fonti MARCATORI e lo snapshot ufficiale precedente. **Derivare automaticamente i marcatori** dalla differenza fra le classifiche marcatori cumulative precedenti e quelle nuove, quando ogni squadra ha una sola nuova partita e la somma degli incrementi coincide esattamente con i gol segnati. Non usare mai il cumulativo attuale da solo come attribuzione di partita.
-2. Normalizzare gli alias delle squadre (es. UTD / UNITED), il formato data e l'identità della competizione; associare una riga marcatore alla partita solo se competizione + data + squadra individuano una **unica** partita. Se non è univoca, lasciare in attesa e segnalare.
-3. Scrivere `fixture.matchScorers = {home:[{name,goals}],away:[{name,goals}]}` quando le liste sono effettivamente disponibili. Per una squadra con 0 gol usare `[]`; quando il dettaglio manca o non è verificato usare `null` per il lato relativo. Mai usare un elenco vuoto come sostituto di dati non ancora inseriti.
-4. Verificare la somma dei gol per ogni lato. Se supera il risultato, fermare la pubblicazione e segnalare l'errore. Se è inferiore, **non inventare autogol**: mantenere le marcature note e indicare la parte mancante come in verifica, a meno che l'autogol sia documentato esplicitamente.
-5. Pubblicare i risultati anche quando i fogli non riportano ancora i marcatori, ma mostrare l'assenza nel pop-up del risultato. Alle pubblicazioni successive recuperare automaticamente i nuovi marcatori anche per gare precedenti; non cancellare dettagli già verificati soltanto perché la nuova fonte risulta temporaneamente vuota.
-6. Dopo ogni pubblicazione controllare il report automatico per **tutte** le competizioni, con priorità per nuovi risultati con marcatori mancanti. Una segnalazione di mancata compilazione non è motivo per inventare dati; una contraddizione dei dati è un errore.
-
-**Limite attuale:** il controllo GitHub Actions implementa la verifica degli snapshot, non un sincronizzatore non presidiato Google Sheets → GitHub → Vercel. Quest'ultimo richiederebbe credenziali sicure di lettura per i Google Sheets e un workflow esplicitamente autorizzato per il rilascio dei dati ufficiali. Non presentare il controllo come una sincronizzazione completata.
-
-## Derivazione automatica dei marcatori a ogni pubblicazione (13 novembre 2026)
-
-**OBBLIGATORIO, SENZA CHIEDERE ALL'UTENTE:** prima di considerare conclusa ogni pubblicazione, confrontare i marcatori cumulativi dei nuovi comunicati con quelli dell'ultimo snapshot pubblicato. Per ciascuna squadra con **una sola nuova gara** e incrementi dei singoli tesserati che sommano esattamente ai gol di quella gara, registrare automaticamente nel tabellino `matchScorers` i nomi e le reti. Questo e' il flusso ordinario, non una correzione eccezionale.
-
-Il repository include `scripts/derive-match-scorers.mjs` e il workflow `.github/workflows/derive-match-scorers.yml`. Il workflow si avvia automaticamente alle modifiche di `index.html` su `main`, legge lo snapshot della revisione precedente, calcola le differenze verificabili, controlla lo snapshot e salva su GitHub i tabellini derivati. Lo script puo' essere eseguito anche prima del commit, passando `--previous-ref=<revisione precedente>`.
-
-Per una nuova gara e una squadra:
-- sottrarre il cumulativo precedente, **per nome di giocatore e squadra**, al cumulativo corrente; includere anche i giocatori presenti solo nella nuova rilevazione;
-- associare le differenze alla gara solo quando la squadra ha esattamente **una nuova gara con risultato**, tutte le differenze sono non negative e la loro somma coincide con il punteggio;
-- scrivere `matchScorers.home` e `matchScorers.away` per le due squadre; zero reti documentate diventa `[]`;
-- lasciare inalterati i tabellini gia' verificati, non cancellare i dettagli precedenti, non attribuire reti in presenza di risultati multipli/ambigui, correzioni cumulative negative o totali incoerenti;
-- distinguere in modo esplicito il caso davvero non ricostruibile; non presentare una fonte cumulativa come se fosse insufficiente *a priori*.
-
-**A ogni pubblicazione controllare anche che il commit con le attribuzioni sia effettivamente arrivato su Vercel in stato READY**. Il workflow automatizza il calcolo **dopo** che i fogli sono stati letti e i nuovi dati inseriti nello snapshot: non e' un sincronizzatore autonomo dei Google Sheets.
-
-## Principio di pubblicazione
-
-Google Sheets è l'ambiente di lavoro interno. Il sito pubblico deve mostrare solo l'ultimo snapshot ufficialmente pubblicato, non le modifiche intermedie in corso sui fogli.
-
-Deployment trigger: 2026-10-02 07:49 CEST.
-
-
-## Architettura del portale
-
-Il portale è **centrato sulla squadra**.
-
-Flusso utente:
-
-1. cerca e seleziona una squadra;
-2. vede tutte le competizioni in cui la squadra è presente;
-3. sceglie la competizione da consultare;
-4. apre risultati, prossima gara, calendario, classifica e marcatori della competizione selezionata.
-
-Ogni competizione può provenire da un Google Sheet diverso. In fase di pubblicazione, i vari fogli vengono letti separatamente e normalizzati in un unico snapshot pubblico aggregato per squadra.
-
-Questo consente di aggiungere nel tempo, senza cambiare il flusso principale del portale:
-
-- Coppe di calcio a 5;
-- campionati di calcio a 5;
-- calcio a 7;
-- gabbione;
-- ulteriori discipline e competizioni.
-
-Il sito pubblico non legge mai i Google Sheets in diretta.
-
-
-## Archivio storico e statistiche (interno, non visibile)
-
-Il portale deve iniziare a conservare, durante ogni pubblicazione ufficiale, i dati elementari necessari a costruire in futuro statistiche e record storici. Questa funzione resta per ora completamente invisibile nell'interfaccia pubblica.
-
-Principi:
-
-- non salvare soltanto statistiche derivate (es. "miglior vittoria"), ma conservare i singoli eventi da cui potranno essere ricalcolate;
-- identificare ogni gara in modo stabile almeno tramite competizione/edizione, data, turno, squadre e, quando disponibili, ora e campo;
-- per ogni gara conclusa conservare risultato, gol casa e gol ospite;
-- mantenere separate competizione, edizione/stagione e disciplina/formato, così da poter calcolare record per competizione oppure trasversali;
-- conservare le marcature con data, squadra, giocatore e numero di reti anche quando il foglio sorgente non le associa esplicitamente a una partita;
-- associare automaticamente le marcature a una gara soltanto quando data + squadra rendono l'abbinamento univoco;
-- usare la somma delle marcature della squadra come controllo rispetto ai gol segnati nella gara;
-- se il totale dei marcatori non coincide con il risultato, oppure esistono più gare compatibili nello stesso giorno, non inventare l'associazione: il risultato resta valido e il dettaglio marcatori resta incompleto/non associato;
-- non cancellare lo storico quando una competizione smette di essere attiva nel portale.
-
-Questa base dovrà permettere in futuro di ricavare automaticamente, senza modificare il modo di compilare i fogli, statistiche quali miglior vittoria, peggior sconfitta, partita con più gol, maggior scarto, capocannonieri per competizione e assoluti, doppiette/triplette, serie e altri record storici NCC.
-
-### Schema logico interno previsto
-
-Una gara storicizzata deve poter essere rappresentata almeno con:
-
-`matchId, competitionId, edition, sport, date, round, time, field, home, away, homeGoals, awayGoals`
-
-Una marcatura elementare deve poter essere rappresentata almeno con:
-
-`date, team, player, goals, matchId|null, associationStatus`
-
-`associationStatus` deve distinguere almeno i casi `matched`, `unmatched` e `ambiguous`.
-
-In fase di **PUBBLICA PORTALE SQUADRE**, oltre allo snapshot pubblico, va quindi preservato/aggiornato l'archivio storico interno secondo queste regole. L'eventuale esposizione delle statistiche nel sito sarà una funzione separata da implementare solo quando richiesta.
-
-
-## Etichetta MODIFICATO automatica
-
-A ogni commit che aggiorna `index.html`, il workflow GitHub Actions `.github/workflows/mark-modified.yml` confronta le gare del nuovo calendario con la versione precedente. Per una gara **già programmata** (stessa competizione, turno, girone e coppia di squadre), se cambia **giorno o orario**, registra automaticamente `modifiedAt` al momento della pubblicazione. Il portale mostra `MODIFICATO` per 48 ore. Le nuove gare non ricevono l'etichetta; i timestamp preesistenti restano invariati per gare non spostate. `RECUPERO` rimane indipendente e permanente. In caso di cambiamenti nella struttura delle competizioni, il workflow si arresta per evitare modifiche errate. Richiede GitHub Actions attivo e permesso di scrittura `contents: write`.
-
-
-## Continuità operativa tra chat (aggiornato 9 ottobre 2026)
-
-**Questo README è il punto di partenza per ogni nuova conversazione ChatGPT sul Portale NCC.** Prima di cambiare dati o pubblicare, leggere anche il codice corrente del repository e verificare lo stato Vercel: questo documento descrive convenzioni e architettura, non sostituisce il controllo dello stato reale. Non presumere che una modifica GitHub sia già in produzione senza controllare il deployment READY.
-
-### Riferimenti e fonti
-
-- Portale pubblico: https://portale-squadre.vercel.app
-- GitHub: `voirmarco-cmd/portale-squadre`; frontend e snapshot pubblico in `index.html`.
+- Portale: https://portale-squadre.vercel.app/
+- GitHub: `voirmarco-cmd/portale-squadre`, ramo `main`; frontend e snapshot in `index.html`, campionati in `CHAMPIONSHIP_SNAPSHOT`, coppe nello snapshot storico.
 - Vercel: progetto `prj_31NH20PF8sMGHcE2wbcaRLIbK7pZ`, team `team_ALwMKgHfn6yro7OYi3FHAsrU`.
-- Google Sheets PROGRAMMA GENERALE: `1TWJusS5IMNX3hROGlTZYY-rZs8TuwaEG3F_ZZ9TiIGw`, tab `PROGRAMMA GENERALE`.
-- Comunicato C5: `1FNQnDEj0NRenPEv8bL_-fNzSleGZbtNte6xHQX5s3_s`, tab `MARCATORI`.
-- Comunicato C7: `1pSaACm5lWIBm8F_M_UCXPdwy0F6Zs-5kEC-_8m6SyXw`, tab `COPPA BB C7`.
-- Comunicato Gabbione: `1GVN_jwGaBSNjyxd0X1d46zMGplcDuAaDNcskL7LNGuM`, tab `COPPA BB C5`.
-- Le fonti Google Sheets sono interne: non cambiare risultati, calendario o formule senza richiesta esplicita. Allineare Programma Generale e Comunicati quando si pubblicano aggiornamenti approvati.
+- Google Sheets PROGRAMMA GENERALE: `1TWJusS5IMNX3hROGlTZYY-rZs8TuwaEG3F_ZZ9TiIGw`, tab PROGRAMMA GENERALE.
 
-### Competenze e UX
+Comunicati attivi 2026/27 (ID Google Sheets verificati il 02/12; leggere metadata e tab effettive prima dell'uso):
 
-- Competizioni: C5, C7, Gabbione; il portale aggrega le competizioni attive nella vista squadra.
-- Home con discipline/competizioni, ricerca squadre, risultati settimanali, classifiche e marcatori; vista squadra con prossima partita, calendario, risultati e preferito.
-- Il preferito è conservato nel browser (localStorage `portal-favorite-team`); non esiste un registro server dei preferiti attivi.
-- Le partite rinviate hanno stato `RINV`; i recuperi hanno segnalazione distinta; `MODIFICATO` dura 48 ore per variazioni di data/ora secondo il workflow documentato sopra.
-- Non modificare la UX per introdurre analytics; non alterare mai involontariamente settimane già pubblicate, in particolare 5 e 12 ottobre 2026. Controllare anche ordine cronologico, grassetti, recuperi e formule.
-- Pubblicare insieme tutte le competizioni attive quando l'utente ordina di pubblicare; non trattare ogni foglio come un portale indipendente.
+| Competizione | ID |
+|---|---|
+| C5 Serie A | 1LvC116SSPeYu5voHMDW8U1_phv-9zcMqg3I2dBYydrY |
+| C5 Serie B | 1KN_xBxi_vExUpuPtaCl1nGl3MqSQa1yu2ofyTh2M0Uo |
+| C5 Serie C | 1a7TGEH3J34IXTbNAPn5bb8OPSrLjWZVvvLZ7Pvr8yHM |
+| C5 Serie D | 1tJ_uyzA4iZ_GWHohrR50wK4kWDfDI7sg7TAVaa6XSHA |
+| C5 Eccellenza | 13NYbwDQ5tqbYzuAmIJqgdM8RmR5jGgzkwk3DjwDBEHc |
+| C5 Promozione | 1sLpojowtOPrc0_D776kBmrCEzQt7sd9hXVTFsv2Aes0 |
+| C7 Serie A | 1-7Hgd1HNT-gmLKrx5Rz7yoYzlZoQj6mDHhScyY-2umY |
+| C7 Serie B | 1nZ3PrX3T5kmvCi76xlRD_4jkeBpIWTY_Wgm103lYM7E |
+| Gabbione | 1YJ-LRyLDdfp67ge4P8WC2bL98y0SeDcdRlG4EP8t7ro |
 
-### Analytics: architettura effettiva (9 ottobre 2026)
+Fonti storiche delle coppe, non usare per importare i campionati: C5 `1FNQnDEj0NRenPEv8bL_-fNzSleGZbtNte6xHQX5s3_s`; C7 `1pSaACm5lWIBm8F_M_UCXPdwy0F6Zs-5kEC-_8m6SyXw`; Gabbione `1GVN_jwGaBSNjyxd0X1d46zMGplcDuAaDNcskL7LNGuM`.
 
-- Il frontend invia eventi con `analyticsEvent(...)` tramite POST `/api/analytics-event`; il server salva ogni evento come Blob **privato** in `analytics/events/` usando `@vercel/blob ^2.3.0`. Il vecchio `/api/share-click` registra solo nei log e **non è uno storico persistente**.
-- `/api/analytics-stats` aggrega gli eventi per giornata italiana (`Europe/Rome`); `?days=90` aggrega una finestra mobile. Restituisce `events`, `byEvent`, `bySport`, `byCompetition`, `byView`, `byTeam`, `byDate`, `favoriteAddedByTeam`, `favoriteRemovedByTeam`, `sharedByTeam`, `favoriteTimeline`, `uniqueVisitors`, `uniqueVisitorsByDate`.
-- **Significato dei dati:** `events` sono interazioni, non visitatori; `portal-open` sono aperture, non persone; `byTeam` include eventi diversi e NON indica i soli preferiti. Per preferiti usare esclusivamente `favoriteAddedByTeam`, `favoriteRemovedByTeam` e `favoriteTimeline`; le aggiunte meno rimozioni sono azioni nette, NON numero certificato di browser con quel preferito attivo.
-- Nuovo conteggio visitatori unici stimati: `index.html` genera UUID casuale nel localStorage (`ncc-analytics-visitor`) e lo trasmette negli eventi. L'API genera un HMAC-SHA256 giornaliero usando segreto server (`ANALYTICS_HASH_SECRET` se configurato, altrimenti `BLOB_READ_WRITE_TOKEN`), senza archiviare UUID grezzo né IP. Il report deduplica i codici degli eventi `Portal Open` per data italiana. Si tratta di **browser distinti stimati**, non individui; conteggio disponibile solo dal rilascio del tracciamento, non retroattivo. Prima di considerare il sistema conforme, valutare informativa, base giuridica, conservazione ed eventuale consenso per identificatore persistente.
-- La cronologia dei preferiti usa il timestamp `uploadedAt` dei Blob convertito in ora italiana. Verificare in produzione ogni nuova modifica, non dare per certo un deploy appena committato.
-- Limiti: l'archivio persistente è stato reso funzionante soltanto il 9 ottobre 2026, quindi lo storico precedente è incompleto; non inventare eventi o visite mancanti. L'endpoint di riepilogo aggrega Blob con paginazione e non è progettato per analytics ad alto volume; monitorarne prestazioni e accessi. Il conteggio di visitatori unici su periodi multi-giorno non equivale a individui deduplicati nell'intero periodo.
-- **Comando ChatGPT `Analytics`**: recuperare dati **reali del giorno corrente in ora italiana**, poi presentare in italiano un report leggibile con aperture, visitatori unici stimati, eventi, competizioni, navigazione, aggiunte/rimozioni preferiti **per squadra**, condivisioni e cronologia quando richiesta. Niente JSON grezzo, niente stime spacciate per misure. Per storico specificare sempre la copertura temporale e le lacune. Se un endpoint non risponde, dichiararlo.
+## 2. Comando PUBBLICA PORTALE (anche PUBBLICA PORTALE SQUADRE)
 
-### Analytics semplificate (10 ottobre 2026)
+1. Leggere README, stato GitHub/SHA, snapshot precedente, istruzioni specifiche dell'utente e tutti i comunicati attivi. Una simulazione o un controllo non autorizza la pubblicazione.
+2. Leggere risultati, calendario, classifiche, marcatori e disciplinare di ogni categoria. PROGRAMMA GENERALE prevale per date, orari e campi; comunicati per risultati e sanzioni. Segnalare conflitti, non modificare i fogli interni senza esplicita richiesta.
+3. Costruire uno snapshot completo, applicando le sezioni 3–6. Rispettare eventuali limitazioni esplicite a giorno o competizione; preservare dati storici e tabellini non interessati.
+4. Verificare identità delle squadre, gare, punteggi, classifiche, forma, marcatori, sanzioni e banner. Una fonte essenziale non leggibile è un blocco, non un elenco vuoto. Non inventare dati.
+5. Impostare `meta.publishedAt` e `meta.publishedTime` con data, ora e minuto reali Europe/Rome. Formato UI: Aggiornato: 2 dicembre 2026 · 22:10 (solo esempio). Non cambiare il timestamp per interventi tecnici, grafici o documentali.
+6. Commit minimale su main, senza sovrascrivere cambiamenti concorrenti; verificare eventuali commit automatici successivi, audit e Vercel READY sulla revisione finale. Controllare il portale pubblico. Riportare esito e anomalie reali; non dichiarare pubblicato un commit non verificato.
 
-Per evitare di esaurire le 2.000 Advanced Requests gratuite di Vercel Blob, il portale usa nuovamente **Vercel Web Analytics** tramite `/_vercel/insights/script.js` e gli eventi `window.va`. La funzione frontend `analyticsEvent` NON invia più POST a `/api/analytics-event`; l'endpoint legacy restituisce 204 senza scrivere su Blob, anche per PWA in cache. L'archivio Blob precedente rimane conservato ma non deve essere interrogato abitualmente: `/api/analytics-stats` legge l'archivio e può consumare ulteriori richieste Blob. Per richieste future di «Analytics» consultare preferibilmente le statistiche native Vercel, distinguendo pageviews, visitatori ed eventi. Non riattivare la scrittura Blob senza richiesta esplicita e valutazione dei limiti.
+Il sito pubblico mostra solo lo snapshot ufficiale: mai lettura live dei fogli. GitHub Actions non è un sincronizzatore autonomo Google Sheets → Vercel. Non promettere pubblicazione in background.
 
-### Verifica e pubblicazione
+## 3. Risultati, classifiche e calendari
 
-1. Leggere README e file pertinenti prima di intervenire; controllare SHA corrente e non sovrascrivere modifiche parallele.
-2. Applicare patch minime; preservare snapshot e calendario se si interviene solo su Analytics.
-3. Dopo commit controllare deployment Vercel **READY** sulla revisione giusta e interrogare l'endpoint pubblico per confermare che i nuovi campi compaiano.
-4. Distinguere verifiche statiche, dati reali osservati e test end-to-end non ancora effettuati; non dichiarare tutto collaudato senza prove.
-5. Aggiornare questo README quando cambiano architettura, operatività, tracciamento o convenzioni, affinché una nuova chat possa riprendere senza ricostruire il progetto.
+- Risultati settimanali: settimana italiana lunedì–domenica, aggiornare con le gare effettive della settimana corrente, preservando lo storico. Il cambio settimana non cancella le gare precedenti dal calendario.
+- RINV = rinviata; REC = recupero ancora da giocare; JOLLY = rinvio tramite jolly. Nessuno è un risultato numerico né una gara giocata. Il riposo non è una partita.
+- TAV: registrare il risultato a tavolino documentato; nome squadra con asterisco indica penalizzazione di 1 punto alla squadra responsabile. Non inventare punteggi o responsabilità.
+- Uniformare le formule di classifica tra competizioni, verificando PG, V/N/P, reti, differenza, punti, penalizzazioni e ordinamento; forma V/N/P coerente con risultati e ordine cronologico. Non cambiare arbitrariamente criteri di spareggio o formule dei fogli.
+- DISC: +1 per ammonizione, +3 per giornata di squalifica da espulsione; valore cumulativo manualmente modificabile nel foglio. Non farlo diminuire quando si azzerano gli ammoniti settimanali o si scontano squalifiche. Non azzerare DISC solo perché un elenco disciplinare è vuoto.
+- Fasce classifiche: `LEAGUE_ZONE_RULES`, colori per posizione, non squadra. Gabbione: 1–8 verde, 9–15 celeste (soglie richieste; non dedurre da esse il numero di squadre).
+- Normalizzare alias senza confondere società diverse. JAMBOREE C5 è diventata EVO ONE CLUB (13/11); JAMBOREE LIVORNO del Gabbione è distinta. PLESSO → PLESSO FC; ESTUDIANTES ACQUAVIVA → EST. ACQUAVIVA e CARROZZERIA LABRONICA → CARR. LABRONICA in classifica Gabbione; gestire anche TERM. PERUGINO / TERMOIDRAULICA PERUGINO.
+- Ritiro/sostituzioni: seguire i comunicati correnti; non ripristinare gare eliminate né statistiche annullate. Conservare lo storico valido. C7 formato andata/ritorno/andata; Gabbione direttiva 13 squadre A/R e 26 giornate (verificare composizione effettiva: snapshot GitHub letto il 02/12 contiene 15 voci nei groups, quindi non assumere il numero come accertato né correggere senza riconciliare il comunicato).
 
-### Regola obbligatoria: disciplinare a ogni pubblicazione (10 ottobre 2026)
+## 4. Marcatori — obbligatorio per ogni pubblicazione
 
-A **ogni** comando `PUBBLICA PORTALE SQUADRE`, ricostruire da zero gli elenchi `disciplinary.diffidati` e `disciplinary.squalificati` dello snapshot pubblico, leggendo i comunicati Google Sheets correnti **di tutte le competizioni attive** (C5, C7, Gabbione). Non riutilizzare un elenco statico della precedente pubblicazione e non limitarsi alle prime righe già popolate. Leggere l'intera sezione pertinente fino al titolo della sezione successiva, includendo tutte le righe non vuote; estrarre nome, cognome, società, sanzione e gara saltata ove disponibili. Per i diffidati usare la sezione **TESSERATI DIFFIDATI**, non soltanto AMMONITI (anche quando coincidono); per gli squalificati leggere **TESSERATI ESPULSI DAL CAMPO**, **TESSERATI NON ESPULSI DAL CAMPO** e **TESSERATI SQUALIFICATI A TEMPO**. Normalizzare nomi delle società contro lo snapshot delle squadre, evitando di perdere nominativi per alias. Verificare numero e identità delle righe sorgenti contro lo snapshot prodotto, per ogni competizione, **prima del commit**. Se la lettura di una fonte fallisce, non pubblicare un elenco parziale o vuoto spacciandolo per completo: fermare la pubblicazione e segnalare l'errore. Pubblicazione sempre esplicita: il sito non legge gli Sheets live. Conservare calendari, risultati e classifiche non interessati.
+Leggere tab MARCATORI, risultati e snapshot precedente. Attribuire sempre i marcatori alle singole partite, senza chiedere conferma quando il calcolo è univoco.
 
+- Usare dati espliciti di gara se disponibili; altrimenti calcolare differenze cumulative per competizione, squadra e giocatore, inclusi nuovi nominativi. Una sola nuova gara per squadra, incrementi non negativi e somma uguale ai gol permettono l'attribuzione automatica. Mai usare il cumulativo corrente come tabellino.
+- Associare per competizione + data + squadra solo se univoco. Se più partite sono compatibili, oppure ci sono correzioni negative o omonimie/doppioni, verificare; non inventare l'abbinamento.
+- Schema `fixture.matchScorers = {home:[{name,goals}],away:[{name,goals}]}`. Zero reti: []; dettaglio assente/non verificato: null; non sostituire null con []. Conservare i dettagli già verificati, salvo correzioni documentate.
+- Se somma > risultato, fermare e segnalare. Se inferiore, pubblicare le reti note con dettaglio incompleto; autogol soltanto se confermato, senza attribuirlo a un marcatore della squadra beneficiaria. Il popover deve esistere anche quando mancano dati. Recuperare automaticamente tabellini mancanti nelle pubblicazioni successive, attribuendo le correzioni alla partita originaria.
+- Script `scripts/derive-match-scorers.mjs`, opzione `--previous-ref=<revisione>`; workflow `.github/workflows/derive-match-scorers.yml` su modifiche index.html main; audit `check-match-scorers.yml` dopo modifiche e giornaliero. Verificare esecuzione e deployment del commit finale, non presumere che il workflow sia riuscito.
 
+## 5. Disciplinare — regola aggiornata 02/12/2026
 
+Ricostruire `disciplinary.diffidati` e `disciplinary.squalificati` da tutti i comunicati attivi ad ogni pubblicazione. Leggere le sezioni intere (fino al titolo successivo), non solo le prime righe.
 
-### Squalifiche residue — regola operativa del 2 dicembre 2026 (tutti i campionati)
+- Diffidati: sezione TESSERATI DIFFIDATI, non AMMONITI. Squalificati: TESSERATI ESPULSI DAL CAMPO, TESSERATI NON ESPULSI DAL CAMPO, TESSERATI SQUALIFICATI A TEMPO. Estrarre identità, società, sanzione originaria, decorrenza e gare indicate; normalizzare alias.
+- Espulsi: dalla prima gara effettiva successiva all'espulsione; non espulsi: dalla decorrenza prescritta (uscita comunicato, eventuale settimana successiva per terza ammonizione). Non contare la gara che genera la sanzione.
+- Residuo = sanzione originaria meno gare valide effettivamente disputate nella stessa competizione dopo la decorrenza, minimo zero. Ordinare cronologicamente, recuperi inclusi quando giocati; deduplicare gare. RINV, JOLLY, REC non giocati e riposi non scalano. Per TAV o decorrenze dubbie segnalare senza presumere lo sconto.
+- Ricalcolare da zero ogni volta: mai sottrarre nuovamente gare già conteggiate. Ricalcolare dinamicamente le prossime gare da saltare, indipendentemente dagli avversari originariamente elencati. Il comunicato può mantenere immutata la sanzione originaria.
+- Rimuovere dalla lista attiva chi ha residuo zero; preservare storico e DISC. Squalifiche a tempo: scadenza e ambito indicati, separati dal conteggio gare. Verificare ogni riga sorgente, distinguendo attivi, scontati e ambigui.
+- Test di riferimento 02/12: PERUGINO CLAUDIO, C7 A, 4 giornate dalla 1ª; Celeste 25/11 rinviata, Pinolino 02/12 giocata 5–6: residuo 3. Successive gare allora note: Fanale 07/12, NFZ 17/12, recupero Celeste 07/01 se ordine invariato. È una procedura obbligatoria di pubblicazione, non prova di un automatismo implementato nel codice.
 
-A ogni PUBBLICA PORTALE (anche nella forma breve), applicare a C5, C7 e Gabbione il calcolo delle squalifiche residue a partire dalla sanzione originaria nel comunicato e dalle gare effettivamente disputate nella stessa competizione. L'utente non deve aggiornare manualmente il residuo né l'elenco originario degli avversari.
+## 6. Jolly e variazioni
 
-- Per gli espulsi partire dalla prima gara effettiva successiva all'espulsione; per i non espulsi rispettare la decorrenza indicata nel disciplinare (uscita del comunicato, ed eventuale settimana successiva per terza ammonizione). Non contare la gara che ha generato la sanzione.
-- Contare ogni gara valida una sola volta, ordinata per data/ora effettiva, inclusi i recuperi quando realmente disputati. RINV, JOLLY, REC ancora da giocare e riposi non consumano giornate. Per esiti a tavolino o decorrenze non chiaramente documentate non presumere che la sanzione sia scontata: segnalare il caso.
-- Ricalcolare il residuo dalla sanzione originaria e dai risultati, non sottrarre nuovamente gare già conteggiate a ogni pubblicazione. Ricalcolare dinamicamente le prossime gare da saltare, senza vincolarsi ai nomi degli avversari riportati originariamente. Rimuovere dalla lista attiva chi ha residuo zero; preservare la sanzione storica e non diminuire DISC per effetto dello sconto della sanzione.
-- Squalifiche a tempo: applicare la scadenza e l'ambito indicati nel comunicato, separatamente dal conteggio delle gare. Diffidati: leggere la sezione dedicata.
-- Caso di verifica del 02/12/2026, C7 Serie A: PERUGINO CLAUDIO, TERMOIDRAULICA PERUGINO, 4 giornate dalla prima giornata. LA CELESTE (25/11) rinviata, FC PINOLINO (02/12) disputata 5-6: residuo 3. Prossime gare da saltare secondo il calendario allora noto: FC FANALE 07/12, NFZ 17/12 e recupero LA CELESTE 07/01 se l'ordine non cambia.
-- Questa è una procedura obbligatoria di pubblicazione concordata, non la dichiarazione che esista già un automatismo nel codice. Verificare lo snapshot prima del commit.
+- Un jolly per stagione per campionato, entro le 13:00 Europe/Rome del giorno della gara, costo €30; non nelle ultime 5 giornate, non se già giocato, né se già subito dall'avversario.
+- Prossima partita: JOLLY GIOCABILE con istruzioni/costo e logo; JOLLY NON GIOCABILE con logo di divieto e solo il motivo pertinente (priorità già giocato con data JG, già subito dall'avversario con data JS, fuori tempo massimo; rispettare anche limite ultime giornate).
+- Risultati generali: JOLLY; vista squadra: JG per chi lo gioca, JS per chi lo subisce. Non registrare come giocata.
+- MODIFICATO/MODIFICATA per 48 ore anche nella prossima partita: per gare già programmate se cambia data/orario, non per nuove gare. Conservare timestamp di modifiche ancora valide; RECUPERO indipendente. Workflow `.github/workflows/mark-modified.yml`, confronto competizione/turno/girone/squadre; controllare eventuali errori di struttura e permessi contents: write.
+- Banner temporanei: home e home delle squadre interessate, anche multisport; rimuovere quando richiesto o superato. Non far sparire comunicazioni ancora valide senza verifica.
 
+## 7. UX e statistiche
 
-### Classifica Generale C5 — compensazione girone N (14 ottobre 2026)
+Portale centrato sulla squadra: ricerca, competizioni attive/archiviate, prossima gara, calendario, classifica, marcatori, forma, disciplinare, risultati settimanali, preferiti, modalità notte e PWA. Con una sola competizione attiva non serve selettore. Per Campionato mostrare Classifica (non Girone), niente tabellone; coppe archiviate consultabili con risultati e finali preservati. Preferito in localStorage `portal-favorite-team`.
 
-Il girone N è l'unico con **5 squadre**; gli altri gironi C5 ne hanno 4. **Soltanto quando tutte le partite della fase a gironi sono concluse**, calcolare la Classifica Generale C5 rendendo confrontabili le squadre su **3 incontri validi**. Determinare prima la quinta classificata del girone N dalla **classifica di girone reale e completa**, applicando i normali criteri di ordinamento/spareggio. Per ciascuna delle prime quattro del girone N, escludere **esclusivamente dalla Classifica Generale** il risultato dello scontro diretto contro la quinta: sottrarre una partita giocata, il relativo esito (V/N/P), i punti conseguiti, reti fatte e subite e differenza reti; ricalcolare gli indicatori derivati e gli eventuali criteri di ordinamento. Per gli altri gironi A–M usare le statistiche complete. **Non alterare** classifica ufficiale del girone N, risultati, marcatori, calendario o dati storici. La quinta classificata del girone N non va confusa con le prime quattro e non deve essere conteggiata nella graduatoria delle squadre confrontate su tre gare senza una regola specifica. Non applicare prematuramente questa compensazione mentre i gironi sono ancora in corso.
+Statistiche pubbliche dei campionati: nel codice corrente esistono `openStatistics` e `renderStatistics`, da home e vista squadra. Solo gare disputate sul campo: escludere rinvii, jolly, riposi e tavolino. Serie in ordine cronologico effettivo, recuperi inclusi. Primati individuali provvisori se tabellini incompleti; non inventare reti.
 
+Preservare dati elementari e storico anche per competizioni archiviate: gara con identità stabile, competizione/edizione/sport, data, turno, orario/campo, squadre, risultato; marcatura con data, squadra, giocatore, reti, matchId o null e stato matched/unmatched/ambiguous. Non confondere schema logico desiderato con archivio separato già implementato.
 
+## 8. Analytics
 
-**Trasferimento al comunicato ufficiale:** dopo la compilazione del Programma Generale, ordinare le gare **di ciascuna giornata in ordine cronologico crescente** (lunedì 20:00, lunedì 21:00, lunedì 22:00, martedì 20:00, ecc.; a parità di orario, campo crescente). Nei comunicati l'orario deve essere visualizzato **HH:mm con i due punti** (`20:00`, non `20.00`), mantenendo per quanto possibile il valore numerico con formato TIME `hh:mm`. Non cambiare risultati, giornate successive o formule. La denominazione della squadra di Serie A C5 è **JAMBOREE C5**, distinta da **JAMBOREE LIVORNO** del gabbione; non unificare le due squadre sul portale.
+Il codice letto il 02/12 carica `/posthog-init.js` e inoltra `analyticsEvent` sia a `window.va` (Vercel Web Analytics) sia a `portalPosthogCapture` se disponibili; Team Shared/Favorite Added/Favorite Removed chiamano anche /api/share-click. Verificare raccolta effettiva dal provider, non assumere che gli eventi siano arrivati.
 
-## Procedura Programma Generale — calendario C5 2026/27
+- Comandi Analytics / Analytics complete: dati reali del giorno Europe/Rome, oppure periodo richiesto. Report leggibile in italiano: aperture, visitatori, eventi, navigazione/competizioni, preferiti aggiunti e rimossi per squadra, condivisioni e accessi alle statistiche quando disponibili. Niente JSON grezzo.
+- Eventi e aperture non sono persone; aggiunte meno rimozioni non sono numero certificato di preferiti attivi. Indicare copertura temporale, lacune e limiti di deduplicazione.
+- Vecchia raccolta Blob del 09/10 disattivata il 10/10 per limiti richieste. Non riattivare senza autorizzazione, non interrogare abitualmente /api/analytics-stats; conservare storico, non inventare dati retroattivi. Verificare configurazione attuale prima di interventi; non cambiare UX per analytics.
 
-Quando si inseriscono le giornate dei campionati nel Google Sheet **PROGRAMMA GENERALE**, usare i calendari ufficiali dei rispettivi comunicati come fonte e collocare ogni giornata nella settimana corretta (blocchi settimanali di 117 righe; prime settimane del campionato dal 9, 16, 23 e 30 novembre 2026). Non modificare la griglia operativa esistente a sinistra né le giornate delle altre categorie.
+## 9. Programmazione e modifica dei comunicati (solo su richiesta)
 
-**Formato obbligatorio per ogni partita, replicando la riga modello CLUB AMERICA – RED DEVILS (riga 589):**
+- Vincoli: no due gare stessa società nello stesso giorno, no giorni consecutivi; arbitri 4/ora (max 5), evitare venerdì, rispettare preferenze e incompatibilità. Evitare riposi coincidenti C5/Gabbione per LEGHORN 1915 e FABIO & FRIENDS.
+- Calendari: minimizzare cambi alle giornate già programmate, verificare A/R speculari e riposi corretti; preservare risultati, formule, categorie estranee. RIPOSA non in grassetto, solo nome squadra.
+- PROGRAMMA GENERALE: blocchi settimanali da 117 righe. Modello CLUB AMERICA – RED DEVILS riga 589: casa X:AC unite e ospite AE:AJ unite, Lexend 16, centrato e in basso; categoria AD non unita Lexend 12; intestazione AE Lexend 16 grassetto, centrata/in basso. Due righe vuote tra categorie. Non modificare la griglia operativa a sinistra. Verificare unioni reali, numero gare, nomi, settimane.
+- Prime quattro settimane C5 (9,16,23,30/11): righe iniziali 586,703,820,937. Offset originari Promozione w+38 intestazione, w+39…45 gare; Eccellenza w+48, w+49…54. Sono riferimenti storici: verificare struttura corrente prima di riusarli.
+- Trasferire dal PG al comunicato in ordine cronologico crescente per giornata, a parità di orario campo crescente; rispettare bordi separatori dei giorni; formato HH:mm, preferibilmente numerico TIME hh:mm. Non cambiare risultati o formule.
 
-- Squadra di casa: testo nella cella X della riga, **unire X:AC**, font **Lexend 16 pt**, centrato orizzontalmente, allineato in basso.
-- Separatore: sigla della categoria (**A, B, C, D, ECC, PRO**) nella cella AD, font **Lexend 12 pt**, centrata orizzontalmente, allineata in basso; AD non va unita.
-- Squadra ospite: testo nella cella AE, **unire AE:AJ**, font **Lexend 16 pt**, centrato orizzontalmente, allineato in basso.
-- Intestazione categoria/giornata: in AE, per esempio `PROMOZIONE · 1ª GIORNATA`, font **Lexend 16 pt grassetto**, centrata orizzontalmente e allineata in basso.
-- Lasciare due righe vuote tra l'ultima partita di una categoria e l'intestazione successiva, come nelle sezioni già presenti.
-- **Non basta copiare testo e font: le celle delle squadre vanno realmente unite su ogni riga**, altrimenti i nomi risultano troncati.
-- Verificare dopo ogni aggiornamento il numero di gare, i nomi, le settimane e la geometria delle celle; preservare le altre categorie e la griglia principale.
+## 10. Cronologia delle direttive (ordine crescente)
 
-Per le prime quattro giornate 2026/27, nel blocco di ogni settimana con riga iniziale `w` (586, 703, 820, 937), le nuove sezioni sono: **Promozione** intestazione `w+38`, sette partite `w+39…w+45`; **Eccellenza** intestazione `w+48`, sei partite `w+49…w+54`. La Promozione ha 14 squadre (inclusa ZUTALORS FC); l'Eccellenza ne ha 13 (con una squadra che riposa a turno). I riposi non sono partite e non vanno inseriti come incontri.
+| Data | Decisione / riferimento operativo |
+|---|---|
+| 02/10/2026 | Snapshot ufficiale separato dai fogli; progetto Vercel stabile. |
+| 09/10 | Continuità tra chat, archivio eventi Blob (storico). |
+| 10/10 | Analytics Vercel senza scrittura Blob; lettura integrale disciplinare ad ogni pubblicazione. |
+| 14/10 | Coppa C5: compensazione girone N, solo per classifica generale a fase conclusa (vedi nota storica). |
+| 06/11 | Sei campionati C5, coppe archiviate, fasce classifica, audit marcatori. |
+| 12/11 | DISC cumulativo manuale; C7 Serie A/B senza Coppa di Lega, Gabbione A/R. |
+| 13/11 | Derivazione obbligatoria marcatori, Jolly, risultati settimanali, rinvii e alias EVO ONE CLUB. |
+| 17–25/11 | Banner temporanei, estesi alle squadre coinvolte; gestione TAV e aggiornamento dei rinvii. |
+| 27/11–01/12 | Correzioni marcatori/statistiche riferite alla gara effettiva; uniformare formule classifica. |
+| 02/12 | Squalifiche residue calcolate sulle gare effettive, tutti i campionati; revisione README e riferimenti attivi. |
 
-## Campionati C5 2026/27 pubblicati (6 novembre 2026)
+Nota storica Coppa C5 (14/10): girone N a 5 squadre, altri A–M a 4. Solo a fase gironi conclusa, determinare quinta reale con criteri ufficiali e sottrarre alle prime quattro, esclusivamente nella classifica generale, lo scontro contro la quinta (PG, V/N/P, punti, gol, differenza). Escludere quinta dalla graduatoria a 3 gare salvo regola specifica. Non alterare classifica girone, calendario, risultati o storico. Non applicare ai campionati.
 
-Sono sei competizioni **Campionato** autonome aggiunte a `PORTAL.competitions` in `index.html` tramite `CHAMPIONSHIP_SNAPSHOT`: Serie A (10 squadre), Serie B (10), Serie C (14), Serie D (12), Eccellenza (13) e Promozione (14), per 73 squadre e **144 partite** delle prime quattro giornate (settimane 9, 16, 23 novembre e 30 novembre 2026). I nomi e gli abbinamenti provengono dal Programma Generale, già verificato contro i sei comunicati ufficiali. Un `round` identifica la giornata; giorno/orario/campo provengono dalla griglia operativa; il gruppo tecnico `CLASSIFICA` rappresenta una classifica unica per categoria e **non un girone**.
+## 11. Manutenzione del manuale
 
-Ogni campionato espone la propria scheda sulla home, l'intero calendario programmato, una classifica iniziale a zero e la vista per squadra; **non inventare risultati, marcatori, qualificazioni o tabelloni**. Le coppe restano separate e inalterate. Nel frontend nascondere il tabellone per `type: "Campionato"` e indicare **Classifica** anziché **Girone**. Per la squadra PLESSO FC, la normalizzazione interna può accorpare il preesistente alias PLESSO, senza duplicare il profilo. JAMBOREE C5 (Serie A) resta distinto da JAMBOREE LIVORNO (Gabbione).
-
-**Pubblicazioni successive:** leggere le fonti Google Sheets live e aggiornare soltanto la competizione corretta, senza sovrascrivere i risultati storici delle coppe. Aggiornare `CHAMPIONSHIP_SNAPSHOT` quando vengono approvate nuove giornate o risultati; rigenerare le classifiche dai risultati validati. Gli incontri di calcio a 5 devono rispettare le preferenze e le incompatibilità ("mai con") prima della pubblicazione. Il portale non deve mai consultare i fogli in diretta.
-
-### Archivio competizioni e fasce classifiche (6 novembre 2026)
-
-- La Coppa Bartoli-Bassano C5 2026 è conclusa: la relativa competizione in PORTAL ha archived: true. Home e schede squadra separano competizioni attive e archiviate; con una sola competizione attiva non appare il selettore. L'archivio rimane consultabile.
-- I tabelloni mostrano i punteggi delle finali disputate attraverso gameCard anziché pendingCard, preservando semifinali e gare precedenti.
-- I titoli dei campionati sono SERIE A · 2026/27, ecc., senza il prefisso Calcio a 5 già implicito nel filtro.
-- Le fasce colorate delle classifiche seguono LEAGUE_ZONE_RULES, derivate dalle soglie delle sei categorie nei comunicati. Colori attribuiti alla posizione, non alla squadra. Prima del primo risultato le posizioni sono puramente indicative.
-- Le modifiche di interfaccia non alterano meta.publishedAt / meta.publishedTime, che rimangono il timestamp dell'ultima pubblicazione ufficiale dei dati.
+Prima di ogni intervento leggere questo file e i file pertinenti. A fine intervento aggiornare le regole cambiate qui, sostituendo quelle superate, e aggiungere una riga datata alla cronologia quando utile. Distinguere direttive, implementazione verificata e anomalie aperte. Non inserire risultati giornalieri, conteggi variabili o informazioni segrete nel README. Una modifica esclusivamente documentale non è una pubblicazione ufficiale.
