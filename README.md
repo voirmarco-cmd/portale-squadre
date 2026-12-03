@@ -97,6 +97,7 @@ Preservare dati elementari e storico anche per competizioni archiviate: gara con
 Il codice letto il 02/12 carica `/posthog-init.js` e inoltra `analyticsEvent` sia a `window.va` (Vercel Web Analytics) sia a `portalPosthogCapture` se disponibili; Team Shared/Favorite Added/Favorite Removed chiamano anche /api/share-click. Verificare raccolta effettiva dal provider, non assumere che gli eventi siano arrivati.
 
 - Comandi Analytics / Analytics complete: dati reali del giorno Europe/Rome, oppure periodo richiesto. Report leggibile in italiano: aperture, visitatori, eventi, navigazione/competizioni, preferiti aggiunti e rimossi per squadra, condivisioni e accessi alle statistiche quando disponibili. Niente JSON grezzo.
+- Navigazione diretta tra squadre (03/12/2026): `Team Link Clicked` registrato nel gestore dei link dei nomi squadra, una volta per clic accettato (non ricerca, ripristino cronologia o doppio clic bloccato). Proprietà `team` e `to_team` = destinazione, `from_team` = squadra di provenienza quando selezionata, `competition` e `sport` del link, `from_competition` della vista squadra quando presente, `source` = next_match, team_calendar, team_standings, weekly_results, competition_calendar, competition_results, statistics, scorers, competition_standings, overall_standings. In Analytics complete includere conteggio, utenti distinti e ripartizioni per destinazione, provenienza e sezione; riportare zero solo dopo query valida; nessuna ricostruzione retroattiva. L'evento misura l'avvio della navigazione interna, non nuove schede aperte con modificatori o il completamento della visualizzazione. Conservare anche Team Selected.
 - Eventi e aperture non sono persone; aggiunte meno rimozioni non sono numero certificato di preferiti attivi. Indicare copertura temporale, lacune e limiti di deduplicazione.
 - Vecchia raccolta Blob del 09/10 disattivata il 10/10 per limiti richieste. Non riattivare senza autorizzazione, non interrogare abitualmente /api/analytics-stats; conservare storico, non inventare dati retroattivi. Verificare configurazione attuale prima di interventi; non cambiare UX per analytics.
 
@@ -126,6 +127,7 @@ Il codice letto il 02/12 carica `/posthog-init.js` e inoltra `analyticsEvent` si
 | 02/12 (successivo) | Condivisione PNG della box effettiva, link nel testo, tracking PostHog e fallback. |
 | 02/12 (successivo) | Condivisione diretta al primo clic, icona universale, rimozione anteprima e fallback. |
 | 02/12 (successivo) | Esclusione del riquadro Jolly dalla foto condivisa, senza modifiche alla box live. |
+| 03/12/2026 | Tracciamento PostHog dei clic sui nomi squadra e navigazione diretta; incluso in Analytics complete. |
 
 Nota storica Coppa C5 (14/10): girone N a 5 squadre, altri A–M a 4. Solo a fase gironi conclusa, determinare quinta reale con criteri ufficiali e sottrarre alle prime quattro, esclusivamente nella classifica generale, lo scontro contro la quinta (PG, V/N/P, punti, gol, differenza). Escludere quinta dalla graduatoria a 3 gare salvo regola specifica. Non alterare classifica girone, calendario, risultati o storico. Non applicare ai campionati.
 

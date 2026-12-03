@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   const allowed = new Set([
-    "Portal Open", "Portal View", "Team Selected", "Team Entry",
+    "Portal Open", "Portal View", "Team Selected", "Team Entry", "Team Link Clicked",
     "Competition Viewed", "Match Scorers Opened", "Standings Tab",
     "Favorite Added", "Favorite Removed", "Team Shared", "Search Used",
     "Sport Filter", "Standalone Open", "Standalone First Open", "Change Team",
@@ -14,7 +14,7 @@
     if (!allowed.has(name)) return;
     const safe = {};
     for (const [key, value] of Object.entries(properties || {})) {
-      if (/^(team|competition|sport|view|source|tab|mode|match|fixture|filter|competitions|method|stage|reason)$/.test(key) &&
+      if (/^(team|competition|sport|view|source|tab|mode|match|fixture|filter|competitions|method|stage|reason|from_team|to_team|from_competition)$/.test(key) &&
           (typeof value === "string" || typeof value === "number")) {
         safe[key] = String(value).slice(0, 120);
       }
