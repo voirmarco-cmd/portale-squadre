@@ -941,23 +941,57 @@ function scheduleMatchImage(ctx=matchImageSession,delay=100){
 function currentMatchImage(ctx,version){
  return ctx===matchImageSession&&version===ctx.version&&ctx.button.isConnected&&selectedTeam===ctx.t&&selectedCompetitionId===ctx.c.id;
 }
+// Bounded diagnostic labels only: never send raw error messages, URLs or stacks.
+function matchImageFailureReason(error){
+ const message=String(error?.message||error||"");
+ const known=["RendererTimeout","RendererUnavailable","CardHidden","PngUnavailable","EmptyCanvas","CloneUnavailable","CanvasContextUnavailable","FileNotShareable","PngTimeout"];
+ if(known.includes(message))return message;
+ if(/unsupported color|unsupported.*color function|color function/i.test(message))return "UnsupportedCssColor";
+ if(/unable to find.*clone|cloned iframe|cloned document/i.test(message))return "CloneUnavailable";
+ if(/memory|allocation|canvas.*size|dimension|out of memory/i.test(message))return "CanvasCapacity";
+ if(/tainted|cross.origin|insecure/i.test(message))return "CanvasSecurity";
+ if(/font/i.test(message))return "FontFailure";
+ if(/network|load image|failed to fetch/i.test(message))return "ResourceLoad";
+ const name=String(error?.name||"Error");
+ return ["Error","TypeError","RangeError","SecurityError","InvalidStateError","NotSupportedError","AbortError","EncodingError","QuotaExceededError","DataError","NotAllowedError","NetworkError"].includes(name)?name:"UnknownError";
+}
+function matchImageWait(ms){return new Promise(resolve=>setTimeout(resolve,ms))}
 async function renderMatchImage(ctx,version){
  if(!currentMatchImage(ctx,version))return;
+ const {card,f}=ctx;
+ let completed=false;
+ matchImageEvent("Match Share Image Preparation Started",ctx);
  try{
-  const {card,f}=ctx;
-  const renderer=await loadMatchRenderer();
-  if(document.fonts?.ready)await document.fonts.ready;
-  if(!currentMatchImage(ctx,version))return;
-  const width=card.getBoundingClientRect().width;ctx.lastWidth=width;
-  if(width<1)throw new Error("CardHidden");
-  const canvas=await renderer(card,{backgroundColor:null,scale:Math.min(4,Math.max(2,1200/width)),useCORS:true,logging:false,removeContainer:true,onclone:(doc)=>{
-   const cloned=doc.getElementById("next")?.closest(".next");if(!cloned)return;
+  for(let attempt=1;attempt<=2;attempt++){
+   if(!currentMatchImage(ctx,version))return;
+   let step="renderer",canvas=null,scale=0;
+   if(attempt===2){
+    matchImageEvent("Match Share Image Retry",ctx,{attempt});
+    await matchImageWait(350);
+    if(!currentMatchImage(ctx,version))return;
+   }
+   matchImageEvent("Match Share Image Preparation Attempt",ctx,{attempt});
+   try{
+    const renderer=await loadMatchRenderer();
+    step="fonts";
+    if(document.fonts?.ready)await Promise.race([document.fonts.ready,matchImageWait(3000)]);
+    if(!currentMatchImage(ctx,version))return;
+    step="layout";
+    const width=card.getBoundingClientRect().width;ctx.lastWidth=width;
+    if(width<1)throw new Error("CardHidden");
+    scale=attempt===1?Math.min(4,Math.max(2,1200/width)):Math.min(2,Math.max(1,800/width));
+    step="capture";
+    canvas=await renderer(card,{backgroundColor:null,scale,useCORS:true,logging:false,removeContainer:true,onclone:(doc)=>{
+     step="clone";
+
+   const cloned=doc.getElementById("next")?.closest(".next");if(!cloned)throw new Error("CloneUnavailable");
    // Export only public match details; remove the private team-specific Jolly box from the clone before measuring.
    cloned.querySelectorAll("[data-jolly-status]").forEach(el=>el.remove());
    // html2canvas 1.4 does not parse CSS Color 4 color(srgb)/oklab.
    // Convert computed colors into ordinary rgba via one-pixel canvas.
    const pixel=doc.createElement("canvas");pixel.width=pixel.height=1;
    const pc=pixel.getContext("2d",{willReadFrequently:true});
+   if(!pc)throw new Error("CanvasContextUnavailable");
    const view=doc.defaultView;
    for(const node of [cloned,...cloned.querySelectorAll("*")]){
     const style=view.getComputedStyle(node);
@@ -968,17 +1002,45 @@ async function renderMatchImage(ctx,version){
     }
    }
    cloned.querySelectorAll(".sanction-popover").forEach(el=>el.classList.remove("open"));
-  }});
-  const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error("PngUnavailable")),"image/png"));
-  if(!currentMatchImage(ctx,version))return;
-  ctx.file=new File([blob],"NCC-"+teamKey(f.home)+"-"+teamKey(f.away)+".png",{type:"image/png"});
-  if(!canShareMatchFile(ctx.file,ctx.text)){ctx.button.hidden=true;return}
-  ctx.button.hidden=false;ctx.button.disabled=ctx.sharing;ctx.button.title="Condividi la foto della partita";
-  matchShareStatus(ctx.button,"");
- }catch(error){
-  if(!currentMatchImage(ctx,version))return;
-  ctx.button.hidden=true;
-  matchImageEvent("Match Share Image Failed",ctx,{stage:"generate",reason:error?.message==="RendererUnavailable"?"RendererUnavailable":error?.name||"Error"});
+
+     step="capture";
+    }});
+    if(!currentMatchImage(ctx,version))return;
+    step="canvas";
+    if(!canvas||!canvas.width||!canvas.height)throw new Error("EmptyCanvas");
+    step="png";
+    const blob=await new Promise((resolve,reject)=>{
+     const timer=setTimeout(()=>reject(new Error("PngTimeout")),10000);
+     try{canvas.toBlob(b=>{clearTimeout(timer);b&&b.size?resolve(b):reject(new Error("PngUnavailable"))},"image/png")}catch(error){clearTimeout(timer);reject(error)}
+    });
+    if(!currentMatchImage(ctx,version))return;
+    step="file";
+    const file=new File([blob],"NCC-"+teamKey(f.home)+"-"+teamKey(f.away)+".png",{type:"image/png"});
+    step="capability";
+    if(!canShareMatchFile(file,ctx.text))throw new Error("FileNotShareable");
+    ctx.file=file;
+    ctx.button.hidden=false;ctx.button.disabled=ctx.sharing;ctx.button.title="Condividi la foto della partita";
+    matchShareStatus(ctx.button,"");
+    completed=true;
+    matchImageEvent("Match Share Image Preparation Succeeded",ctx,{attempt,scale:scale.toFixed(2)});
+    if(attempt===2)matchImageEvent("Match Share Image Retry Recovered",ctx,{attempt});
+    return;
+   }catch(error){
+    if(!currentMatchImage(ctx,version))return;
+    const reason=matchImageFailureReason(error);
+    matchImageEvent("Match Share Image Preparation Attempt Failed",ctx,{attempt,step,reason,scale:scale.toFixed(2)});
+    if(attempt===2){
+     ctx.file=null;ctx.button.hidden=true;
+     completed=true;
+     matchImageEvent("Match Share Image Failed",ctx,{stage:"generate",attempt,step,reason,scale:scale.toFixed(2)});
+    }
+   }finally{
+    // Release backing bitmap promptly, including stale or failed renders.
+    if(canvas){canvas.width=0;canvas.height=0}
+   }
+  }
+ }finally{
+  if(!completed&&!currentMatchImage(ctx,version))matchImageEvent("Match Share Image Preparation Superseded",ctx);
  }
 }
 async function sharePreparedMatchImage(ctx){
@@ -995,7 +1057,7 @@ async function sharePreparedMatchImage(ctx){
   matchImageEvent("Match Share Image Shared",ctx,{method:"native"});
  }catch(error){
   if(error?.name==="AbortError")matchImageEvent("Match Share Image Cancelled",ctx,{method:"native"});
-  else {matchImageEvent("Match Share Image Failed",ctx,{stage:"share",reason:error?.name||"Error"});if(ctx===matchImageSession)matchShareStatus(ctx.button,"Condivisione non riuscita. Riprova.")}
+  else {matchImageEvent("Match Share Image Failed",ctx,{stage:"share",reason:matchImageFailureReason(error)});if(ctx===matchImageSession)matchShareStatus(ctx.button,"Condivisione non riuscita. Riprova.")}
  }finally{ctx.sharing=false;if(ctx===matchImageSession&&ctx.file)ctx.button.disabled=false}
 }
 window.addEventListener("resize",()=>{const ctx=matchImageSession;if(ctx&&!ctx.sharing&&Math.abs((ctx.card.getBoundingClientRect().width||0)-(ctx.lastWidth||0))>1){ctx.lastWidth=ctx.card.getBoundingClientRect().width;scheduleMatchImage(ctx,200)}});

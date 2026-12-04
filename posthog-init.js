@@ -6,7 +6,7 @@
     "Competition Viewed", "Match Scorers Opened", "Standings Tab",
     "Favorite Added", "Favorite Removed", "Team Shared", "Search Used",
     "Sport Filter", "Standalone Open", "Standalone First Open", "Change Team",
-    "Match Shared", "Shared Match Opened", "Match Share Image Clicked", "Match Share Image Generated", "Match Share Image ShareOpened", "Match Share Image Shared", "Match Share Image Cancelled", "Match Share Image Failed", "Match Share Image Downloaded", "Match Share Link Copied"
+    "Match Shared", "Shared Match Opened", "Match Share Image Clicked", "Match Share Image Generated", "Match Share Image ShareOpened", "Match Share Image Shared", "Match Share Image Cancelled", "Match Share Image Failed", "Match Share Image Preparation Started", "Match Share Image Preparation Attempt", "Match Share Image Preparation Attempt Failed", "Match Share Image Preparation Succeeded", "Match Share Image Preparation Superseded", "Match Share Image Retry", "Match Share Image Retry Recovered", "Match Share Image Downloaded", "Match Share Link Copied"
   ]);
   const pending = [];
   let ready = false;
@@ -14,7 +14,7 @@
     if (!allowed.has(name)) return;
     const safe = {};
     for (const [key, value] of Object.entries(properties || {})) {
-      if (/^(team|competition|sport|view|source|tab|mode|match|fixture|filter|competitions|method|stage|reason|from_team|to_team|from_competition)$/.test(key) &&
+      if (/^(team|competition|sport|view|source|tab|mode|match|fixture|filter|competitions|method|stage|reason|from_team|to_team|from_competition|attempt|step|scale)$/.test(key) &&
           (typeof value === "string" || typeof value === "number")) {
         safe[key] = String(value).slice(0, 120);
       }
