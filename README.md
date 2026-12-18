@@ -1,6 +1,6 @@
 # Portale Squadre — manuale operativo NCC
 
-Ultima revisione: **4 dicembre 2026**. Questo documento è il punto di partenza di ogni nuova chat sul progetto. Le regole correnti prevalgono su quelle storiche; verificare sempre codice, fonti e deployment reali. Aggiornare le sezioni interessate quando cambiano le direttive, senza duplicarle. La cronologia in fondo registra le decisioni, non introduce regole alternative.
+Ultima revisione: **18 dicembre 2026**. Questo documento è il punto di partenza di ogni nuova chat sul progetto. Le regole correnti prevalgono su quelle storiche; verificare sempre codice, fonti e deployment reali. Aggiornare le sezioni interessate quando cambiano le direttive, senza duplicarle. La cronologia in fondo registra le decisioni, non introduce regole alternative.
 
 ## 1. Riferimenti e fonti correnti
 
@@ -70,11 +70,11 @@ Ricostruire `disciplinary.diffidati` e `disciplinary.squalificati` da tutti i co
 
 ## 6. Jolly e variazioni
 
-- Un jolly per stagione per campionato, entro le 13:00 Europe/Rome del giorno della gara, costo €30; non nelle ultime 5 giornate, non se già giocato, né se già subito dall'avversario.
-- Prossima partita: JOLLY GIOCABILE con istruzioni/costo e logo; JOLLY NON GIOCABILE con logo di divieto e solo il motivo pertinente (priorità già giocato con data JG, già subito dall'avversario con data JS, fuori tempo massimo; rispettare anche limite ultime giornate).
+- Un jolly per stagione per campionato, entro le 13:00 Europe/Rome del giorno della gara, costo €30; mai per le partite di recupero (anche se tutte le altre condizioni sono rispettate), non nelle ultime 5 giornate, non se già giocato, né se già subito dall'avversario.
+- Prossima partita: JOLLY GIOCABILE con istruzioni/costo e logo; JOLLY NON GIOCABILE con logo di divieto e solo il motivo pertinente (per i recuperi priorità assoluta al motivo «Partita di recupero»; per le gare ordinarie priorità già giocato con data JG, già subito dall'avversario con data JS, fuori tempo massimo; rispettare anche limite ultime giornate).
 - Risultati generali: JOLLY; vista squadra: JG per chi lo gioca, JS per chi lo subisce. Non registrare come giocata.
 - MODIFICATO/MODIFICATA per 48 ore anche nella prossima partita: per gare già programmate se cambia data/orario, non per nuove gare. Conservare timestamp di modifiche ancora valide; RECUPERO indipendente. Workflow `.github/workflows/mark-modified.yml`, confronto competizione/turno/girone/squadre; controllare eventuali errori di struttura e permessi contents: write.
-- Banner temporanei: home e home delle squadre interessate, anche multisport; rimuovere quando richiesto o superato. Non far sparire comunicazioni ancora valide senza verifica.
+- Banner temporanei: home e home delle squadre interessate, anche multisport; rimuovere quando richiesto o superato. Non far sparire comunicazioni ancora valide senza verifica. Dal 18/12/2026 il banner generale e di tutte le squadre ricorda il divieto di giocare il jolly nelle partite di recupero.
 
 ## 7. UX e statistiche
 
@@ -130,6 +130,8 @@ Il codice letto il 02/12 carica `/posthog-init.js` e inoltra `analyticsEvent` si
 | 02/12 (successivo) | Esclusione del riquadro Jolly dalla foto condivisa, senza modifiche alla box live. |
 | 03/12/2026 | Tracciamento PostHog dei clic sui nomi squadra e navigazione diretta; incluso in Analytics complete. |
 | 04/12/2026 | Diagnostica e secondo tentativo automatico per PNG; conteggi preparazioni, tentativi e recuperi. |
+
+| 18/12/2026 | Divieto assoluto di jolly nelle gare di recupero, con motivo prioritario e banner nella home generale e delle squadre. |
 
 Nota storica Coppa C5 (14/10): girone N a 5 squadre, altri A–M a 4. Solo a fase gironi conclusa, determinare quinta reale con criteri ufficiali e sottrarre alle prime quattro, esclusivamente nella classifica generale, lo scontro contro la quinta (PG, V/N/P, punti, gol, differenza). Escludere quinta dalla graduatoria a 3 gare salvo regola specifica. Non alterare classifica girone, calendario, risultati o storico. Non applicare ai campionati.
 
