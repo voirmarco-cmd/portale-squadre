@@ -43,3 +43,17 @@ export function reason(row, side, rows, edits) {
   if(row.round>row.last-5) return 'Ultime cinque giornate'
   return ''
 }
+
+// A rematch in another round or competition is a different fixture.
+// Each dated recovery replaces the earlier occurrence, even if postponed again.
+export function pendingRecoveries(rows, edits={}) {
+  const latest = new Map()
+  for (const row of rows) {
+    const key = JSON.stringify([row.competition,row.round,row.home,row.away])
+    const prev = latest.get(key)
+    if (!prev || (row.recovery && !prev.recovery) ||
+       (row.recovery===prev.recovery && row.day+row.time>prev.day+prev.time)) latest.set(key,row)
+  }
+  return [...latest.values()].filter(r=>['jh','ja','unknown','r'].includes(edits[r.id]??r.kind))
+    .sort((a,b)=>(a.day+a.time).localeCompare(b.day+b.time))
+}

@@ -82,3 +82,34 @@ test('Jolly con una selezione, nessun orario richiesto, persistenza dopo ricaric
  assert.doesNotMatch(ids.details.innerHTML,/richiesta|fuori termine/i)
  assert.match(ids.saved.textContent,/1 modifica/)
 })
+import {pendingRecoveries} from './model.mjs'
+test('Recuperi riprogrammati, disputati, rinviati di nuovo e turni distinti',()=>{
+ const f={id:'a',competition:'C5',home:'A',away:'B',round:2,day:'2026-12-01',time:'21:00',kind:'r',recovery:false}
+ const rec={...f,id:'b',day:'2026-12-12',kind:'',recovery:true}
+ const again={...rec,id:'c',day:'2026-12-22'}
+ assert.deepEqual(pendingRecoveries([rec,f]),[])
+ assert.deepEqual(pendingRecoveries([f,{...rec,result:'2-1'}]),[])
+ assert.deepEqual(pendingRecoveries([rec,f],{b:'r'}),[rec])
+ assert.deepEqual(pendingRecoveries([again,f,rec],{b:'r'}),[])
+ assert.equal(pendingRecoveries([f,{...f,round:3},{...f,competition:'C7'}]).length,3)
+})
+test('Pagina recuperi, raggruppamento e navigazione',()=>{
+ const ids=Object.fromEntries([...html.matchAll(/ id="(\w+)"/g)].map(m=>[m[1],{value:'',add(){},setAttribute(){},showModal(){}}]))
+ const context=vm.createContext({document:{getElementById:id=>ids[id]},Option:class{},localStorage:{getItem(){},setItem(){}}})
+ vm.runInContext(html.split('<script nonce="test">')[1].split('</script>')[0],context)
+ ids.pendingTab.onclick()
+ assert.equal(ids.pendingCount.textContent,'14')
+ assert.equal(ids.backlog.hidden,false)
+ assert.equal(ids.groups.innerHTML.match(/<details/g).length,9)
+ assert.equal(ids.groups.innerHTML.match(/class="pendingRow"/g).length,14)
+ assert.match(ids.summaryLine.textContent,/5 C5 · 5 C7 · 4 Gabbione/)
+ ids.category.value='campionato-c7-a-2026-27';ids.category.onchange()
+ assert.equal(ids.groups.innerHTML.match(/class="pendingRow"/g).length,3)
+ ids.findGame.value='pinolino';ids.findGame.oninput()
+ assert.equal(ids.groups.innerHTML.match(/class="pendingRow"/g).length,1)
+ ids.groups.onclick({target:{dataset:{day:'2026-12-17'}}})
+ assert.equal(ids.night.hidden,false)
+ const idx=rows.findIndex(r=>r.day==='2026-12-17'&&r.home==='CPL')
+ ids.games.onchange({target:{dataset:{idx},value:''}})
+ assert.equal(ids.pendingCount.textContent,'13')
+})
