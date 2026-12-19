@@ -19,12 +19,12 @@ export function extract(html) {
         result==='RINV'?'r':''
       rows.push({id,day,sport,league:sport==='GAB'?'Gabbione':sport+' · '+c.category,
         competition:c.id,round:f.round,last,time:f.time,field:f.field,home:f.home,away:f.away,
-        recovery:!!(f.recovery||f.recoveryOf||result==='REC'),kind,result})
+        recovery:!!(f.recovery||f.recoveryOf||result==='REC'),kind,result,scoring:f.matchScorers||null})
     }
   }
   rows.sort((a,b)=>a.day.localeCompare(b.day)||a.time.localeCompare(b.time)||a.field.localeCompare(b.field,'it',{numeric:true}))
   if(new Set(rows.map(r=>r.id)).size!==rows.length) throw Error('Identità gara ambigua')
-  return {meta,rows}
+  return {meta,rows,discipline:competitions.map(c=>[c.id,c.disciplinary])}
 }
 
 export function reason(row, side, rows, edits) {
