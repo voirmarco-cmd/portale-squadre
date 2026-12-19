@@ -13,5 +13,16 @@
     }
   ],
   "buildCommand": "npm run build",
-  "outputDirectory": "public"
+  "outputDirectory": "public",
+  "rewrites": [
+    {
+      "source": "/:slot(\\d{6})",
+      "destination": "/api/entry?slot=:slot"
+    }
+  ],
+  "functions": {
+    "api/entry.js": {
+      "includeFiles": "{index.html,operations/panel.html}"
+    }
+  }
 }
