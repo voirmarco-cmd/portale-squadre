@@ -1,4 +1,4 @@
-<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Gestione serata · NCC</title>
+<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Gestionale NCC</title>
 <style nonce="NONCE">
 *{box-sizing:border-box}body{margin:0;background:#f6f5f3;color:#251f24;font:15px system-ui,-apple-system,sans-serif;--red:#82132e;--line:#e4e0df}button,input,select{font:inherit;color:inherit;min-width:0}button,select{cursor:pointer}button,select,input{border-radius:9px;border:1px solid #dcd7d7;padding:10px 13px;background:white}button{font-weight:650}button:hover,select:hover{border-color:var(--red)}button:disabled{opacity:.42;cursor:default}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #c1913a}header{background:#670d25;color:white;border-bottom:3px solid #d2a44c}.wrap{max-width:1100px;margin:auto;padding:0 24px}.bar,.flex,.tools,.date,.actions,.stats{display:flex;align-items:center;gap:12px}.bar{height:74px}.mark{font:900 20px Georgia;letter-spacing:-1px;border:2px solid #e8c380;color:#f7d99e;padding:9px 5px;border-radius:4px 4px 18px 18px}.bar b{font-size:18px}.bar small{display:block;color:#ecd1d6}.right{margin-left:auto}.tag{font-weight:700;font-size:12px;border-radius:6px;padding:5px 9px;background:#ffedc5;color:#614006}.bar button{background:transparent;color:white;border-color:#a95e72}h1{font-size:clamp(26px,4vw,36px);letter-spacing:-1.3px;margin:0}p{line-height:1.55}.flex{justify-content:space-between;margin:26px 0 18px;flex-wrap:wrap}.date{gap:5px}.date button{font-size:20px;line-height:1}.date select{font-weight:650}.stats{display:grid;grid-template-columns:repeat(4,1fr);margin:18px 0}.stats div{padding:14px 18px;background:white;border-radius:12px;border:1px solid var(--line);font-size:13px;font-weight:600;color:#675e61}.stats b{font-size:27px;display:block;color:var(--red);font-variant-numeric:tabular-nums}.tools{margin:20px 0 12px;flex-wrap:wrap}.tools input{flex:1;min-width:145px}.tools button[aria-pressed=true]{color:white;background:#67112a}section{border:1px solid var(--line);background:white;border-radius:13px;overflow:hidden}.fixture,.head{display:grid;align-items:center;grid-template-columns:90px minmax(0,1fr) 116px minmax(220px,32%);gap:12px;padding:13px 18px}.fixture{border-top:1px solid #efecec}.head{background:#efecea;text-transform:uppercase;letter-spacing:1px;color:#71666a;font-size:11px;font-weight:700}.fixture.draft{box-shadow:inset 4px 0 #c59232;background:#fffaf0}.teams{font-size:14px;font-weight:700;overflow-wrap:anywhere;line-height:1.6}.teams small,.time small,small,.muted{display:block;color:#746b6f;font-size:12px;font-weight:500;line-height:1.55}.time b{font-size:17px}.score{font-weight:750;font-size:18px}.score small{font-size:11px}.fixture select{width:100%;font-size:14px;padding:10px 6px;text-overflow:ellipsis}.j{background:#edf6fe;border-color:#bfd8ee;color:#18527a}.t{background:#fbebeb;border-color:#eccbd2;color:#8c1d30}.r{background:#fff3d4;color:#69490e}.rec{color:#8e5a0e;font-size:11px;font-weight:700}.actions{position:sticky;bottom:0;padding:16px 0;background:#f6f5f3;flex-wrap:wrap}.primary{background:var(--red);color:white;border-color:var(--red)}.primary:hover{background:#601026}.link{background:none;border:none;color:var(--red);padding:6px}.note{font-size:13px;color:#685d60;margin:0}.empty{padding:28px;text-align:center}dialog{border:none;border-radius:16px;width:min(540px,94%);padding:24px;color:inherit}dialog::backdrop{background:#24081580}dialog h2{margin:0}dialog li{padding:10px 0;border-bottom:1px solid var(--line);list-style:none}dialog ul{padding:0}dialog .actions{background:white;position:static;padding-bottom:0}#saved{flex:1;min-width:120px}.warn{color:#8c1d30;font-size:13px}.reset{font-size:12px;padding:0;margin-top:3px}.time,.score{font-variant-numeric:tabular-nums}
 @media(max-width:740px){.wrap{padding:0 14px}.bar{height:66px;gap:8px}.bar b{font-size:16px}.bar small{font-size:11px}.bar button{padding:6px}.mark{font-size:17px}.flex{margin-top:18px}.date{width:100%}.date select{flex:1}.stats{gap:6px;grid-template-columns:repeat(2,1fr);margin:12px 0}.stats div{padding:9px 12px;display:flex;align-items:center;gap:8px;font-size:12px}.stats b{font-size:22px}.head{display:none}.fixture{grid-template-columns:58px 1fr auto;padding:14px 12px;gap:9px}.fixture>div:last-child{grid-column:1/-1}.fixture select{font-size:15px}.tools{gap:6px}.tools input{width:100%;flex-basis:100%}.tools select,.tools button{flex:1;padding:9px 5px;font-size:13px}.score{font-size:16px;text-align:right}.actions{gap:8px;padding:10px 0}.actions .primary{flex:1 1 100%}.time small{font-size:11px}.teams{font-size:13px}#saved{font-size:12px}.tag{font-size:11px}}
@@ -19,6 +19,29 @@ nav button[aria-pressed=true]{color:var(--red);border-bottom-color:var(--red)}
 .cause{justify-self:start;border-radius:6px;padding:5px 9px;font-size:13px;font-weight:600;overflow-wrap:anywhere;max-width:100%}
 #summaryLine{margin:14px 0;color:#65595d;font-size:14px}
 @media(max-width:740px){nav{gap:14px}nav button{font-size:13px}.pendingRow{grid-template-columns:88px 1fr;gap:7px 10px;padding:12px}.pendingRow .cause{grid-column:2}.pendingRow .link{font-size:13px}.pendingRow .teams{font-size:13px}#backlog .tools select{flex-basis:100%}}
+nav,.strip{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
+nav button{padding:10px 0}
+#desk{padding-bottom:50px}
+.box{padding:18px;border:1px solid var(--line);border-radius:14px;background:white;margin:14px 0;overflow-wrap:anywhere}
+.box h2{font-size:18px;margin:0 0 12px}
+.strip{gap:8px}
+.strip>*{max-width:100%}
+.strip button{font-size:14px;padding:8px 12px}
+.strip button[aria-pressed=true]{background:var(--red);color:white}
+.line{padding:12px 0;border-top:1px solid var(--line);line-height:1.55}
+.msg{white-space:pre-wrap;background:#fdf1d5;border-left:5px solid #d6a344;padding:15px;border-radius:8px;margin:12px 0;overflow-wrap:anywhere}
+.msg b{display:block;margin-bottom:4px}
+.msg.urgente{background:#ffedef;border-color:#a21c39}
+.msg.info{background:#e8f4fb;border-color:#24729a}
+#editor{width:min(580px,95vw);max-height:92dvh}
+#editor label{display:block;font-weight:650;margin:12px 0}
+#editor input:not([type=checkbox]),#editor select,#editor textarea{width:100%;margin-top:5px;font:inherit;font-weight:400;border:1px solid #dcd7d7;border-radius:8px;padding:10px}
+#editor input[type=checkbox]{accent-color:var(--red);width:18px;height:18px;vertical-align:middle}
+#editor .strip label{flex:1;min-width:180px}
+#editor h2{margin-top:0}
+#desk small,.box small{color:#705e63;display:block;margin:6px 0;font-size:13px}
+#desk select{max-width:100%}
+@media(max-width:600px){nav{gap:0 13px}.box{padding:12px}.bar{flex-wrap:wrap;height:auto;padding-block:12px}.bar .tag{font-size:10px}.bar small{display:none}}
 </style>
 <header><div class="wrap bar"><div class="mark">NCC</div><div><b>Gestionale</b><small>Nuovo Centro Coteto</small></div><span class="tag right">Simulazione</span><!--LOGOUT--></div></header>
 <main class="wrap">
@@ -27,13 +50,28 @@ nav button[aria-pressed=true]{color:var(--red);border-bottom-color:var(--red)}
 <p class="note" id="source"></p><div id="stats" class="stats"></div>
 <div class="tools"><input type="search" id="query" placeholder="Cerca squadra…" aria-label="Cerca squadra"><select id="sport" aria-label="Disciplina"><option value="">Tutte le discipline</option><option value="C5">Calcio a 5</option><option value="C7">Calcio a 7</option><option value="GAB">Gabbione</option></select><button id="only" aria-pressed="false">Solo modifiche</button></div>
 <section><div class="head"><div>Ora e campo</div><div>Partita</div><div>Portale</div><div>Annotazione</div></div><div id="games"></div></section>
-<div class="actions"><span id="saved" role="status" class="muted"></span><button class="link" id="clear">Annulla modifiche</button><button class="primary" id="review">Controlla serata →</button></div></div>
+<div class="actions"><span id="saved" role="status" class="muted"></span><button id="rain">Rinvio collettivo</button><button class="link" id="clear">Annulla modifiche</button><button class="primary" id="review">Controlla serata →</button></div></div>
 <div id="backlog" hidden>
 <div class="flex"><h1>Recuperi non programmati</h1></div>
 <p class="note" id="pendingSource"></p>
 <div class="tools"><select id="category" aria-label="Categoria"><option value="">Tutte le categorie</option></select><input id="findGame" type="search" aria-label="Cerca squadra nei recuperi" placeholder="Cerca squadra…"><button id="resetFilters">Azzera filtri</button></div>
 <div id="summaryLine" role="status"></div><div id="groups"></div>
-</div></main>
+</div><div id="desk" hidden></div></main>
+<dialog id="editor"><form id="compose">
+<h2 id="caption"></h2>
+<select id="template" aria-label="Modello"><option value="">Usa un modello…</option><option>Rinvio per maltempo · serata selezionata</option><option>Variazione calendario</option><option>Jolly nei recuperi</option></select>
+<label>Titolo<input id="headline" maxlength="90" required></label>
+<label>Messaggio<textarea id="bodyText" rows="3" maxlength="700" required></textarea></label>
+<div class="strip"><label>Stile<select id="tone"><option value="avviso">Avviso</option><option value="urgente">Urgente</option><option value="info">Informazione</option></select></label>
+<label>Home delle squadre<select id="audience"></select></label></div>
+<label><input type="checkbox" id="general"> Anche in home generale</label>
+<div class="strip"><label>Inizio · Roma<input type="datetime-local" id="start"></label><label>Fine · Roma<input type="datetime-local" id="end"></label></div>
+<small>Lascia vuoto per iniziare subito o per non fissare una scadenza.</small>
+<label><input type="checkbox" id="active"> Attivo nell’anteprima</label>
+<div id="sample"></div>
+<div class="strip"><button type="submit" class="primary">Salva banner</button><button type="button" id="discard">Annulla</button></div>
+</form></dialog>
+
 <dialog id="report" aria-labelledby="title"><h2 id="title"></h2><div id="details"></div><div class="actions"><button id="close">Chiudi</button><button id="download" class="primary">Esporta riepilogo</button></div></dialog>
 <script nonce="NONCE">
 const snapshot=DATA_HERE;
@@ -58,7 +96,10 @@ const problem=(r,k)=>k==='jh'||k==='ja'?reason(r,k[1],rows,edits):'';
 for(const day of days)$('date').add(new Option(fmt(day),day));
 $('date').value=days.findLast(d=>rows.some(r=>r.day===d&&r.result&&r.result!=='REC'))||days[0];
 $('source').textContent='Dati del portale del '+snapshot.meta.publishedAt+' · '+snapshot.meta.publishedTime+'. Le prove restano in questo browser. Nessuna pubblicazione.';
-function save(){try{localStorage.setItem(storageKey,JSON.stringify(Object.fromEntries(Object.keys(edits).map(id=>[id,{code:edits[id]}]))));localOK=true}catch{localOK=false}render()}
+function save(action){
+ for(const id of Object.keys(state.slots))if(!pending().some(r=>r.id===id))delete state.slots[id]
+ record(action||'Annotazioni · '+fmt($('date').value))
+ try{localStorage.setItem(storageKey,JSON.stringify(Object.fromEntries(Object.keys(edits).map(id=>[id,{code:edits[id]}]))));localOK=true}catch{localOK=false}render()}
 const leagues=[...new Map(rows.map(r=>[r.competition,r.league]))].sort((a,b)=>{
  const priority=x=>x.startsWith('C5')?0:x.startsWith('C7')?1:2
  const order=x=>['ECCELLENZA','SERIE A','SERIE B','SERIE C','SERIE D','PROMOZIONE'].indexOf(x.split(' · ').pop())
@@ -84,6 +125,8 @@ function drawPending(){
  }).join('')||'<div class="empty">Nessuna gara con questi filtri.</div>'
 }
 function showPending(show){
+ page='';$('desk').hidden=true
+ for(const p in pages)$(p+'Tab').setAttribute('aria-pressed','false')
  $('night').hidden=show;$('backlog').hidden=!show
  $('nightTab').setAttribute('aria-pressed',String(!show));$('pendingTab').setAttribute('aria-pressed',String(show))
  if(show)drawPending()
@@ -133,5 +176,207 @@ $('review').onclick=()=>{
 };
 $('close').onclick=()=>$('report').close();
 $('download').onclick=()=>{const url=URL.createObjectURL(new Blob([report],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='Simulazione-'+$('date').value+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)};
+const initial={title:'SI RICORDA',body:'CHE NON È POSSIBILE GIOCARE IL JOLLY PER LE PARTITE DI RECUPERO',tone:'avviso',audience:'all',general:true,start:'',end:'',active:true}
+const base=[initial],key=storageKey+'.desk'
+let state={ads:structuredClone(base),slots:{},history:[]},page='',editing=-1,filter='',dest='general',category='',search='',recovery='',when=''
+try{state=JSON.parse(localStorage.getItem(key))||state}catch{localOK=false}
+const teams=[...new Set(rows.flatMap(r=>[r.home,r.away]))].sort()
+const targets=[['none','Nessuna squadra'],['all','Tutte le squadre'],['C5','Calcio a 5'],['C7','Calcio a 7'],['GAB','Gabbione'],...leagues,...teams.map(t=>['team:'+t,t])]
+const options=(a,v)=>a.map(([k,t])=>'<option value="'+esc(k)+'" '+(k===v?'selected':'')+'>'+esc(t)+'</option>').join('')
+$('audience').innerHTML=options(targets)
+const clock=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Rome',dateStyle:'short',timeStyle:'short'})
+const now=()=>clock.format(new Date()).replace(' ','T')
+const stamp=d=>d?d.slice(0,10).split('-').reverse().join('/')+' '+d.slice(11):''
+const status=b=>!b.active?'In pausa':b.end&&now()>=b.end?'Scaduto':b.start&&now()<b.start?'Programmato':'Attivo'
+const preview=b=>'<div class="msg '+esc(b.tone)+'"><b>'+esc(b.title)+'</b>'+esc(b.body)+'</div>'
+const target=b=>[b.general?'Home generale':'',b.audience==='none'?'':targets.find(x=>x[0]===b.audience)?.[1]].filter(Boolean).join(' · ')
+const reaches=(b,t)=>t==='general'?b.general:b.audience==='all'||b.audience==='team:'+t||rows.some(r=>[r.home,r.away].includes(t)&&[r.sport,r.competition].includes(b.audience))
+const button=(a,t,i='',disabled=false,cls='')=>'<button class="'+cls+'" data-act="'+a+'" data-i="'+i+'" '+(disabled?'disabled':'')+'>'+t+'</button>'
+const panelBox=(title,body)=>'<div class="box"><h2>'+esc(title)+'</h2>'+body+'</div>'
+const lines=a=>a.map(t=>'<div class="line">'+esc(t)+'</div>').join('')||'<p class="muted">Nessun elemento.</p>'
+const game=r=>stamp(r.day+'T'+r.time)+' · '+r.league+' · '+r.home+' – '+r.away
+const dirty=()=>JSON.stringify(state.ads)!==JSON.stringify(base)
+const countChanges=()=>Object.keys(edits).length+Object.keys(state.slots).length+Number(dirty())
+function persist(){
+ try{localStorage.setItem(key,JSON.stringify(state))}catch{localOK=false;alert('Memoria locale non disponibile. Esporta le modifiche prima di chiudere.')}
+ $('delta').textContent=countChanges()
+}
+let previous=JSON.stringify({ads:state.ads,slots:state.slots,edits})
+function record(action){
+ const next=JSON.stringify({ads:state.ads,slots:state.slots,edits})
+ if(next!==previous){state.history.unshift({at:now(),action,previous});state.history.length=Math.min(15,state.history.length);previous=next;persist()}
+}
+function change(action){record(action);render();draw()}
+function openAd(i=-1){
+ editing=i
+ const b=state.ads[i]||{...initial,title:'',body:''}
+ $('caption').textContent=i<0?'Nuovo banner':'Modifica banner'
+ $('template').selectedIndex=0
+ for(const [id,k] of Object.entries({headline:'title',bodyText:'body',tone:'tone',audience:'audience',start:'start',end:'end'}))$(id).value=b[k]
+ for(const id of ['general','active'])$(id).checked=b[id]
+ sample();$('editor').showModal();$('editor').scrollTop=0
+}
+function readAd(){return {title:$('headline').value.trim(),body:$('bodyText').value.trim(),tone:$('tone').value,audience:$('audience').value,general:$('general').checked,start:$('start').value,end:$('end').value,active:$('active').checked}}
+function sample(){$('sample').innerHTML=preview(readAd())}
+$('compose').oninput=sample
+$('discard').onclick=()=>$('editor').close()
+$('template').onchange=()=>{
+ const preset=[null,['RINVIO PER MALTEMPO','Le partite del '+fmt($('date').value)+' sono rinviate a data da destinarsi.','urgente'],['PROGRAMMA GARE','Il calendario è stato aggiornato. Ricontrollate data, orario e campo della prossima partita.','info'],[initial.title,initial.body,'avviso']][$('template').selectedIndex]
+ if(preset){[$('headline').value,$('bodyText').value,$('tone').value]=preset;sample()}
+}
+$('compose').onsubmit=e=>{
+ e.preventDefault();const b=readAd()
+ if(!b.title||!b.body)return alert('Completa titolo e messaggio.')
+ if(!b.general&&b.audience==='none')return alert('Scegli almeno una destinazione.')
+ if(b.start&&b.end&&b.end<=b.start)return alert('La fine deve seguire l’inizio.')
+ if(editing<0)state.ads.unshift(b);else state.ads[editing]=b
+ $('editor').close();filter='';change('Salvataggio banner · '+b.title)
+}
+function banners(){
+ const a=state.ads
+ return '<div class="strip">'+button('new','+ Nuovo banner','',false,'primary')+'<select id="adFilter" aria-label="Stato">'+options(['','Attivo','Programmato','In pausa','Scaduto'].map(k=>[k,k||'Tutti gli stati']),filter)+'</select>'+button('exportAds','Esporta banner')+'</div>'+
+ (a.map((b,i)=>filter&&filter!==status(b)?'':'<div class="box"><span class="tag">'+status(b)+'</span> &nbsp; '+(i+1)+' · '+esc(target(b))+'<small>'+esc((stamp(b.start)||'Subito')+' → '+(stamp(b.end)||'Senza scadenza'))+'</small>'+preview(b)+'<div class="strip">'+button('edit','Modifica',i)+button('toggle',b.active?'Sospendi':'Attiva',i)+button('copy','Duplica',i)+button('up','↑ Sposta su',i,!i)+button('down','↓ Sposta giù',i,i===a.length-1)+button('remove','Elimina',i,false,'link')+'</div></div>').join('')||'<p>Nessun banner in elenco.</p>')+
+ panelBox('Anteprima in questo momento','<select id="dest" aria-label="Pagina da simulare">'+options([['general','Home generale'],...teams.map(t=>[t,t])],dest)+'</select>'+(a.filter(b=>status(b)==='Attivo'&&reaches(b,dest)).map(preview).join('')||'<p>Nessun avviso attivo per questa pagina.</p>'))
+}
+const pending=()=>pendingRecoveries(rows,edits)
+const proposed=()=>pending().filter(r=>state.slots[r.id]).map(r=>({...r,...state.slots[r.id]}))
+const calendar=()=>rows.filter(r=>!['r','jh','ja','unknown'].includes(current(r))).concat(proposed())
+const minutes=r=>Number(r.time.slice(0,2))*60+Number(r.time.slice(3))
+const both=r=>[r.home,r.away]
+const clash=(a,b)=>both(a).some(t=>both(b).includes(t))
+const conflicts=(a,b)=>[['REAL DOBAGLIO','REAL DOBAGLIO ÉLITE'],['KILL BLAKE','BRODO GLIMT']].some(pair=>pair.some(t=>both(a).includes(t))&&pair.some(t=>both(b).includes(t)))
+function check(r,list){
+ const warnings=new Set(),sim=[]
+ for(const other of list){
+ if(other.id===r.id)continue
+ if(other.day!==r.day){
+ if(Math.abs(Date.parse(other.day)-Date.parse(r.day))===86400000&&clash(r,other))warnings.add('Giorni consecutivi')
+ continue}
+ if(clash(r,other))warnings.add('Doppia gara')
+ if(conflicts(r,other))warnings.add('Squadre incompatibili')
+ if(Math.abs(minutes(r)-minutes(other))<60){
+ sim.push(other)
+ if(r.field===other.field||r.sport==='C7'&&other.sport==='C7'&&[r.field,other.field].includes('CA7'))warnings.add('Campo occupato')
+ }}
+ const peak=Math.max(1,...[r,...sim].map(a=>[r,...sim].filter(b=>minutes(b)<=minutes(a)&&minutes(a)-minutes(b)<60).length))
+ if(peak>5)warnings.add('Oltre 5 arbitri')
+ else if(peak===5)warnings.add('5 arbitri')
+ return [...warnings]
+}
+let candidates=[]
+function spaces(){
+ const queue=pending(),list=calendar()
+ if(!queue.some(r=>r.id===recovery))recovery=queue[0]?.id
+ const r=queue.find(r=>r.id===recovery)
+ if(!r)return '<p>Nessun recupero in attesa.</p>'
+ const valid=days.filter(d=>d>r.day&&d>=now().slice(0,10))
+ if(!valid.includes(when))when=valid[0]
+ candidates=[]
+ if(when)for(const time of ['20:00','21:00','22:00'])for(const field of ({C5:['1','2','3','4'],C7:['CA7'],GAB:['GAB 1','GAB 2']})[r.sport]){
+ const c={day:when,time,field},warnings=check({...r,...c},list)
+ if(warnings.every(w=>w==='5 arbitri'))candidates.push({c,warnings})
+ }
+ return panelBox('Trova spazio per un recupero','<select id="pick">'+options(queue.map(g=>[g.id,(state.slots[g.id]?'★ ':'')+game(g)]),recovery)+'</select><p>Solo serate presenti nel portale. Durata stimata 60 minuti. Confermare disponibilità, preferenze e arbitri sul Programma generale.</p>'+
+ (when?'<select id="when">'+options(valid.map(d=>[d,fmt(d)]),when)+'</select><p class="strip">'+(candidates.map(({c,warnings},i)=>button('slot',esc(c.time+' · '+c.field+(warnings.length?' · 5 arbitri':'')),i)).join('')||'Nessuno spazio compatibile.')+'</p>':'Nessuna data successiva disponibile.')+'<small>Seleziona un orario per salvare una proposta locale. La gara resta fra i recuperi fino alla conferma ufficiale.</small>')+
+ panelBox('Proposte salvate',proposed().map(g=>'<div class="line">'+esc(game(g)+' · Campo '+g.field+' '+check(g,list).join(', '))+button('unslot','Rimuovi',rows.findIndex(x=>x.id===g.id))+'</div>').join('')||'Nessuna proposta.')
+}
+function checks(){
+ const list=calendar(),issues=[],goals=[],discipline=[],penalties=[],jollies=[]
+ const selected=r=>!category||category===r.competition
+ for(const r of list.filter(selected)){
+ const w=check(r,list)
+ if(w.length)issues.push(game(r)+' · '+r.field+' · '+w.join(', '))
+ }
+ for(const r of rows.filter(selected)){
+ if(['jh','ja','unknown'].includes(current(r)))jollies.push(game(r)+' · '+label(r,current(r))+' '+problem(r,current(r)))
+ if(!/^\d+-\d+$/.test(r.result)||['th','ta'].includes(r.kind))continue
+ for(const [i,side] of ['home','away'].entries()){
+ const sum=(r.scoring?.[side]||[]).reduce((a,p)=>a+Number(p.goals),0),n=Number(r.result.split('-')[i])
+ if(sum!==n)goals.push(game(r)+' · '+r[side]+' · '+sum+' reti attribuite su '+n)
+ }}
+ for(const [id,d] of snapshot.discipline||[]){
+ if(category&&category!==id)continue
+ const l=leagues.find(x=>x[0]===id)?.[1]
+ if(!d){discipline.push(l+' · dati mancanti');continue}
+ for(const p of d.squalificati)penalties.push([l,p.team,p.name,p.sanction,p.skip,p.round].filter(Boolean).join(' · '))
+ for(const p of d.diffidati)discipline.push([l,p.team,p.name].join(' · '))
+ }
+ const box=(t,a)=>panelBox(t+' · '+a.length,lines(a))
+ return '<select id="checkCat">'+options([['','Tutte le categorie'],...leagues],category)+'</select><p>Calendario e jolly includono le bozze. Marcatori e disciplinare si riferiscono ai dati pubblicati. Verificare eventuali autogol e omonimie.</p>'+box('Programma · gare da verificare',issues)+box('Marcatori da verificare',goals)+box('Squalifiche riportate',penalties)+box('Diffidati',discipline)+box('Jolly giocati e subiti',jollies)
+}
+function changes(){
+ return panelBox('Modifiche non pubblicate',lines([...rows.filter(changed).map(r=>game(r)+' · '+label(r,r.kind)+' → '+label(r,current(r))),...proposed().map(r=>'Proposta · '+game(r)+' · '+r.field),...(dirty()?['Banner · elenco modificato ('+state.ads.length+' in totale)']:[])])+'<p>'+button('export','Esporta modifiche')+'</p>')+
+ panelBox('Storico locale · ultime 15 operazioni',state.history.map((h,i)=>'<div class="line">'+esc(stamp(h.at)+' · '+h.action)+' '+button('undo','Ripristina stato precedente',i)+'</div>').join('')||'Nessuna operazione.')
+}
+function teamList(){
+ const q=search.trim().toUpperCase()
+ const items=leagues.flatMap(([id,name])=>{
+ const games=rows.filter(r=>r.competition===id)
+ return [...new Set(games.flatMap(both))].sort().map(t=>{
+ const teamGames=games.filter(g=>both(g).includes(t)),j=teamGames.filter(g=>['jh','ja'].includes(current(g)))
+ const by=g=>current(g)==='jh'?g.home:g.away
+ const desc=g=>g.day.split('-').reverse().join('/')+' con '+both(g).find(v=>v!==t)
+ const used=j.filter(g=>by(g)===t),received=j.filter(g=>by(g)!==t)
+ const next=teamGames.find(g=>g.day>=now().slice(0,10)&&!current(g)&&(!g.result||g.result==='REC'))
+ const why=next?(problem(next,next.home===t?'jh':'ja')||(next.day===now().slice(0,10)&&now().slice(11)>='13:00'?'Termine delle 13 scaduto':'Nessun blocco rilevato')):''
+ return {t,html:'<div class="line"><b>'+esc(t)+'</b> · '+esc(name)+'<br>Giocato · '+esc(used.map(desc).join(', ')||'—')+' &nbsp; / &nbsp; Subito · '+esc(received.map(desc).join(', ')||'—')+'<small>'+esc(next?'Prossima · '+desc(next)+' · '+why:'Nessuna prossima gara in elenco')+'</small></div>'}
+ })
+ }).sort((a,b)=>a.t.localeCompare(b.t,'it'))
+ return '<input id="teamQuery" type="search" placeholder="Cerca squadra…" aria-label="Cerca squadra" value="'+esc(search)+'">'+panelBox('Squadre per campionato',items.filter(x=>x.t.includes(q)).map(x=>x.html).join('')||'Nessuna squadra trovata.')
+}
+$('desk').oninput=e=>{
+ if(e.target.id!=='teamQuery')return
+ search=e.target.value;const pos=e.target.selectionStart;draw();$('teamQuery').focus();$('teamQuery').setSelectionRange(pos,pos)
+}
+const pages={ads:['Banner',banners],slots:['Trova spazio',spaces],checks:['Controlli',checks],clubs:['Squadre e jolly',teamList],changes:['Modifiche',changes]}
+function draw(){
+ if(!page)return
+ $('desk').innerHTML='<div class="flex"><h1>'+pages[page][0]+'</h1></div><p class="note">'+esc($('source').textContent)+(localOK?'':' Salvataggio locale non disponibile.')+'</p>'+pages[page][1]()
+}
+function route(p){
+ page=p;$('night').hidden=$('backlog').hidden=true;$('desk').hidden=false
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',String(b.id===p+'Tab')))
+ draw()
+}
+for(const [p,[name]] of Object.entries(pages)){
+ const b=document.createElement('button');b.id=p+'Tab';b.innerHTML=name+(p==='changes'?' <span class="counter" id="delta"></span>':'');b.onclick=()=>route(p);document.querySelector('nav').append(b)
+}
+$('delta').textContent=countChanges()
+$('desk').onchange=e=>{
+ const v=e.target.value
+ switch(e.target.id){case 'adFilter':filter=v;break;case 'dest':dest=v;break;case 'pick':recovery=v;break;case 'when':when=v;break;case 'checkCat':category=v;break;default:return}
+ draw()
+}
+function downloadJSON(name,data){
+ const a=document.createElement('a');a.download=name+'.json';a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+$('desk').onclick=e=>{
+ const {act,i:index}=e.target.dataset,i=Number(index),a=state.ads,b=a[i]
+ switch(act){
+ case 'new':return openAd()
+ case 'edit':return openAd(i)
+ case 'toggle':b.active=!b.active;filter='';break
+ case 'copy':a.splice(i+1,0,{...b,active:false});filter='';break
+ case 'up':case 'down':a.splice(i+(act==='up'?-1:1),0,...a.splice(i,1));break
+ case 'remove':if(!confirm('Eliminare il banner «'+b.title+'»?'))return;a.splice(i,1);break
+ case 'slot':state.slots[recovery]=candidates[i].c;return change('Proposta recupero')
+ case 'unslot':delete state.slots[rows[i].id];return change('Rimozione proposta')
+ case 'undo':if(!confirm('Ripristinare tutte le bozze allo stato precedente a questa operazione?'))return
+ const old=JSON.parse(state.history[i].previous);edits=old.edits;state.ads=old.ads;state.slots=old.slots;save('Ripristino');return draw()
+ case 'exportAds':return downloadJSON('Banner-NCC',{timezone:'Europe/Rome',banners:a})
+ case 'export':return downloadJSON('Modifiche-NCC',{base:snapshot.meta,timezone:'Europe/Rome',banners:dirty()?a:undefined,edits,slots:state.slots})
+ default:return
+ }
+ change('Banner · '+b.title)
+}
+$('rain').onclick=()=>{
+ const games=dayRows().filter(r=>!current(r)&&(!r.result||r.result==='REC')&&(!$('sport').value||$('sport').value===r.sport))
+ if(!games.length)return alert('Nessuna gara regolare senza risultato.')
+ if(!confirm('Rinviare in bozza '+games.length+' gare di '+fmt($('date').value)+' · '+($('sport').value||'tutte le discipline')+'? La ricerca per nome non limita il rinvio.'))return
+ for(const r of games)edits[r.id]='r'
+ save('Rinvio collettivo · '+fmt($('date').value))
+}
+setInterval(()=>{if(page==='ads'&&!$('editor').open&&document.activeElement===document.body)draw()},30000)
+
 render();
 </script></html>
