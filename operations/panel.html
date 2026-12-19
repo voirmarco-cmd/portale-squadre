@@ -19,27 +19,20 @@ const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll
 const codes=['','jh','ja','th','ta','r'];
 const label=(r,k)=>({'':'Regolare',jh:'Jolly · '+r.home,ja:'Jolly · '+r.away,th:'Sconfitta · '+r.home+' (0–4)',ta:'Sconfitta · '+r.away+' (4–0)',r:'Rinviata',unknown:'Jolly da verificare'})[k];
 const storageKey='ncc.sim.v1.'+snapshot.meta.publishedAt+snapshot.meta.publishedTime;
-let times={},edits={},localOK=true,only=false,report='';
+let edits={},localOK=true,only=false,report='';
 try{const prior=JSON.parse(localStorage.getItem(storageKey)||'{}');for(const r of rows){
  const entry=prior[r.id]
  if(!entry||!codes.includes(entry.code)||entry.code===r.kind)continue
  edits[r.id]=entry.code
- if(/^([01]\d|2[0-3]):[0-5]\d$/.test(entry.at))times[r.id]=entry.at
 }}catch{localOK=false}
 const current=r=>edits[r.id]??r.kind;
 const changed=r=>Object.hasOwn(edits,r.id);
 const dayRows=()=>rows.filter(r=>r.day===$('date').value);
-function timeIssue(r){
- if(!changed(r)||!['jh','ja'].includes(current(r)))return ''
- const at=times[r.id]
- if(!at)return 'Indica l’orario della richiesta'
- return at>='13:00'?'Richiesta fuori termine (dalle 13:00)':''
-}
 const problem=(r,k)=>k==='jh'||k==='ja'?reason(r,k[1],rows,edits):'';
 for(const day of days)$('date').add(new Option(fmt(day),day));
 $('date').value=days.findLast(d=>rows.some(r=>r.day===d&&r.result&&r.result!=='REC'))||days[0];
 $('source').textContent='Dati del portale del '+snapshot.meta.publishedAt+' · '+snapshot.meta.publishedTime+'. Le prove restano in questo browser. Nessuna pubblicazione.';
-function save(){try{localStorage.setItem(storageKey,JSON.stringify(Object.fromEntries(Object.keys(edits).map(id=>[id,{code:edits[id],at:times[id]}]))));localOK=true}catch{localOK=false}render()}
+function save(){try{localStorage.setItem(storageKey,JSON.stringify(Object.fromEntries(Object.keys(edits).map(id=>[id,{code:edits[id]}]))));localOK=true}catch{localOK=false}render()}
 function render(){
  const list=dayRows(),pos=days.indexOf($('date').value),q=$('query').value.trim().toUpperCase();
  $('prev').disabled=pos<=0;$('next').disabled=pos>=days.length-1;
@@ -52,12 +45,10 @@ function render(){
  const k=current(r),idx=rows.indexOf(r),options=(r.kind==='unknown'?[...codes,'unknown']:codes).map(c=>{
  const why=problem(r,c);
  return '<option value="'+c+'" '+(k===c?'selected ':'')+(why||c==='unknown'?'disabled':'')+'>'+esc(label(r,c))+(why?' — '+esc(why):'')+'</option>'}).join('');
- return '<div class="fixture '+(changed(r)?'draft':'')+'"><div class="time"><b>'+esc(r.time)+'</b><small>Campo '+esc(r.field)+'</small></div><div class="teams"><small>'+esc(r.league)+' · '+r.round+'ª giornata</small>'+esc(r.home)+'<br>'+esc(r.away)+'</div><div class="score">'+esc(r.result.replace('-','–')||'—')+(r.recovery?'<small class="rec">RECUPERO</small>':'')+'</div><div><select class="'+k.slice(0,1)+'" data-idx="'+idx+'" aria-label="'+esc(r.home+' contro '+r.away)+'">'+options+'</select>'+(changed(r)&&k.startsWith('j')?'<label class="muted">Richiesta del giorno gara <input type="time" data-hour="'+idx+'" value="'+(times[r.id]||'')+'"></label><small class="warn">'+timeIssue(r)+'</small>':'')+(r.recovery?'<small>Jolly non giocabile · Recupero</small>':'')+(changed(r)?'<button class="link reset" data-reset="'+idx+'">Ripristina originale</button>':'')+'</div></div>'
+ return '<div class="fixture '+(changed(r)?'draft':'')+'"><div class="time"><b>'+esc(r.time)+'</b><small>Campo '+esc(r.field)+'</small></div><div class="teams"><small>'+esc(r.league)+' · '+r.round+'ª giornata</small>'+esc(r.home)+'<br>'+esc(r.away)+'</div><div class="score">'+esc(r.result.replace('-','–')||'—')+(r.recovery?'<small class="rec">RECUPERO</small>':'')+'</div><div><select class="'+k.slice(0,1)+'" data-idx="'+idx+'" aria-label="'+esc(r.home+' contro '+r.away)+'">'+options+'</select>'+(r.recovery?'<small>Jolly non giocabile · Recupero</small>':'')+(changed(r)?'<button class="link reset" data-reset="'+idx+'">Ripristina originale</button>':'')+'</div></div>'
  }).join('')||'<div class="empty">Nessuna gara con questi filtri.</div>'
 }
-$('games').onchange=e=>{const hour=rows[Number(e.target.dataset.hour)]
- if(hour){times[hour.id]=e.target.value;return save()}
- const r=rows[Number(e.target.dataset.idx)],k=e.target.value;if(!r||!codes.includes(k)||problem(r,k))return render();delete times[r.id];if(k===r.kind)delete edits[r.id];else edits[r.id]=k;save()};
+$('games').onchange=e=>{const r=rows[Number(e.target.dataset.idx)],k=e.target.value;if(!r||!codes.includes(k)||problem(r,k))return render();if(k===r.kind)delete edits[r.id];else edits[r.id]=k;save()};
 $('games').onclick=e=>{const r=rows[Number(e.target.dataset.reset)];if(r){delete edits[r.id];save()}};
 $('clear').onclick=()=>{if(confirm('Annullare le modifiche di questa serata?')){for(const r of dayRows())delete edits[r.id];save()}};
 $('query').oninput=render;$('sport').onchange=render;
@@ -68,14 +59,13 @@ $('review').onclick=()=>{
  const list=dayRows(),lines=[],warnings=[];
  for(const r of list){
  const k=current(r),title=r.time+' · '+r.home+' – '+r.away;
- if(timeIssue(r))warnings.push(title+' · '+timeIssue(r))
- const info=title+' | '+label(r,k)+(changed(r)&&k.startsWith('j')&&times[r.id]?' · richiesta '+times[r.id]:'')+(changed(r)?' (prima: '+label(r,r.kind)+')':'')+' | Portale: '+(r.result||'—');
+ const info=title+' | '+label(r,k)+(changed(r)?' (prima: '+label(r,r.kind)+')':'')+' | Portale: '+(r.result||'—');
  lines.push(info);
  if(changed(r)&&r.result&&r.result!=='REC')warnings.push(title+' · Modifica di una gara già pubblicata. Verificare il comunicato.');
  if(k==='unknown'||problem(r,k))warnings.push(title+' · '+(problem(r,k)||'Jolly da verificare'));
  if(!r.result&&!k)warnings.push(title+' · Risultato assente');
  }
- const title=fmt($('date').value),note='Simulazione locale. Verificare sul comunicato risultati, marcatori e sanzioni. Per i jolly va verificata anche la richiesta entro le 13.';
+ const title=fmt($('date').value),note='Simulazione locale. Verificare sul comunicato risultati, marcatori e sanzioni.';
  $('title').textContent=title;
  $('details').innerHTML='<p>'+esc(note)+'</p><b>'+warnings.length+' avvisi · '+list.filter(changed).length+' modifiche</b><ul class="warn">'+warnings.map(w=>'<li>'+esc(w)+'</li>').join('')+'</ul><b>Tutte le gare</b><ul>'+lines.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
  report=[title,note,...warnings,'',...lines].join('\n');$('report').showModal();$('report').scrollTop=0

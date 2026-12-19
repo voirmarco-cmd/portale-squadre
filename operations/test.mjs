@@ -63,7 +63,7 @@ test('Preview privata, login, sessione, origine, logout e produzione esclusa',as
  process.env.VERCEL_ENV='production'
  assert.equal((await call(null,cookie)).statusCode,404)
 })
-test('Orario effettivo, verifica scadenza, persistenza dopo ricarica',()=>{
+test('Jolly con una selezione, nessun orario richiesto, persistenza dopo ricarica',()=>{
  const ids=Object.fromEntries([...html.matchAll(/ id="(\w+)"/g)].map(m=>[m[1],{value:'',add(){},setAttribute(){},showModal(){}}]))
  let stored
  function open(){
@@ -74,12 +74,11 @@ test('Orario effettivo, verifica scadenza, persistenza dopo ricarica',()=>{
  const idx=rows.findIndex(r=>r.day==='2026-12-17'&&!r.kind&&!reason(r,'h',rows,{}))
  assert.ok(idx>=0)
  ids.games.onchange({target:{dataset:{idx},value:'jh'}})
- assert.match(ids.games.innerHTML,/Indica l’orario/)
- ids.games.onchange({target:{dataset:{hour:idx},value:'13:00'}})
- assert.match(ids.games.innerHTML,/fuori termine/)
- ids.games.onchange({target:{dataset:{hour:idx},value:'12:59'}})
+ assert.deepEqual(JSON.parse(stored)[rows[idx].id],{code:'jh'})
+ assert.doesNotMatch(ids.games.innerHTML,/data-hour|type="time"/)
  open()
  ids.review.onclick()
- assert.match(ids.details.innerHTML,/richiesta 12:59/)
- assert.doesNotMatch(ids.details.innerHTML,/fuori termine/)
+ assert.match(ids.details.innerHTML,/Jolly · /)
+ assert.doesNotMatch(ids.details.innerHTML,/richiesta|fuori termine/i)
+ assert.match(ids.saved.textContent,/1 modifica/)
 })
