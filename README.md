@@ -1,6 +1,6 @@
 # Portale Squadre — manuale operativo NCC
 
-Ultima revisione: **18 dicembre 2026**. Questo documento è il punto di partenza di ogni nuova chat sul progetto. Le regole correnti prevalgono su quelle storiche; verificare sempre codice, fonti e deployment reali. Aggiornare le sezioni interessate quando cambiano le direttive, senza duplicarle. La cronologia in fondo registra le decisioni, non introduce regole alternative.
+Ultima revisione: **22 dicembre 2026**. Questo documento è il punto di partenza di ogni nuova chat sul progetto. Le regole correnti prevalgono su quelle storiche; verificare sempre codice, fonti e deployment reali. Aggiornare le sezioni interessate quando cambiano le direttive, senza duplicarle. La cronologia in fondo registra le decisioni, non introduce regole alternative.
 
 ## 1. Riferimenti e fonti correnti
 
@@ -80,7 +80,7 @@ Ricostruire `disciplinary.diffidati` e `disciplinary.squalificati` da tutti i co
 
 Portale centrato sulla squadra: ricerca, competizioni attive/archiviate, prossima gara, calendario, classifica, marcatori, forma, disciplinare, risultati settimanali, preferiti, modalità notte e PWA. Con una sola competizione attiva non serve selettore. Per Campionato mostrare Classifica (non Girone), niente tabellone; coppe archiviate consultabili con risultati e finali preservati. Preferito in localStorage `portal-favorite-team`.
 
-Statistiche pubbliche dei campionati: nel codice corrente esistono `openStatistics` e `renderStatistics`, da home e vista squadra. Solo gare disputate sul campo: escludere rinvii, jolly, riposi e tavolino. Serie in ordine cronologico effettivo, recuperi inclusi. Primati individuali provvisori se tabellini incompleti; non inventare reti.
+Statistiche pubbliche dei campionati: nel codice corrente esistono `openStatistics` e `renderStatistics`, da home e vista squadra. Solo gare disputate sul campo: escludere rinvii, jolly, riposi e tavolino. Ogni recupero conta come gara distinta nella data e ora in cui si gioca. Nella gara originale salvare `playedOn` con `date`, `time`, `field`, `programOrder` e `originalStatus`, mantenere `jollyBy` se presente e rimuovere la copia di programmazione del recupero concluso. Usare `playedFixture` per risultati settimanali e statistiche individuali e di squadra, incluse le serie correnti e storiche. Per la forma V/N/P del portale ordinare gli esiti ufficiali per data effettiva, dal più recente, fino a cinque. Conservare data e giornata originarie nel calendario e nei risultati per giornata. Primati individuali provvisori se tabellini incompleti; non inventare reti.
 
 Preservare dati elementari e storico anche per competizioni archiviate: gara con identità stabile, competizione/edizione/sport, data, turno, orario/campo, squadre, risultato; marcatura con data, squadra, giocatore, reti, matchId o null e stato matched/unmatched/ambiguous. Non confondere schema logico desiderato con archivio separato già implementato.
 
